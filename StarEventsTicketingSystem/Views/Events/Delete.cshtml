@@ -1,0 +1,8 @@
+﻿@model StarEventsTicketingSystem.Models.Event
+<h1>Delete Event</h1>
+<p>Are you sure you want to delete "@Model.Title"?</p>
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="EventId" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a href="/Events" class="btn btn-secondary">Cancel</a>
+</form>

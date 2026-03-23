@@ -1,0 +1,248 @@
+﻿
+.register-section {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Container split into two sides */
+.register-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* Left side image (fixed, no scroll) */
+.register-left {
+    flex: 1;
+    background: url('/images/pexels-wendywei-1540406.jpg') no-repeat center center;
+    background-size: cover;
+    position: relative;
+}
+
+/* Right side scrollable */
+.register-right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: #ffffff;
+    overflow-y: auto;
+}
+
+/* Card centered inside right side */
+.register-card {
+    width: 100%;
+    max-height: fit-content;
+    max-width: 500px;
+    padding: 5px 5px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+/* Titles */
+.register-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #1c1c1c;
+}
+
+.register-subtitle {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 20px; /* Reduced space for scroll-friendly design */
+}
+
+/* Form Fields */
+.register-form .form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.register-form label {
+    display: block;
+    text-align: left;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Logo */
+.register-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px; /* Reduced spacing above form */
+}
+
+.register-logo {
+    width: 180px;
+    height: auto;
+}
+
+/* Inputs */
+.register-form input,
+.register-form select {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 1rem;
+    padding: 10px 15px;
+    transition: all 0.3s ease;
+}
+
+    .register-form input:focus,
+    .register-form select:focus {
+        border-color: #6c63ff;
+        box-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+    }
+
+/* Password wrapper */
+.password-wrapper {
+    position: relative;
+}
+
+    .password-wrapper input {
+        width: 100%;
+        padding-right: 45px;
+        height: 45px;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .password-wrapper .toggle-password {
+        position: absolute;
+        right: 12px;
+        padding-top: 35px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #555;
+        font-size: 1.25rem;
+    }
+
+/* Password strength */
+.password-strength {
+    display: block;
+    text-align: right;
+    font-size: 0.8rem;
+    color: #999;
+    margin-top: 2px;
+}
+
+/* Register Button */
+.btn-gradient-register {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #6c63ff, #3f3fff);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-gradient-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
+    }
+
+/* Links */
+.register-links {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+    .register-links a {
+        color: #6c63ff;
+        text-decoration: none;
+    }
+
+        .register-links a:hover {
+            text-decoration: underline;
+        }
+
+/* Social Buttons */
+.btn-social {
+    width: 100%;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-google {
+    background: #ffffff;
+    color: #db4437;
+    border: 1px solid #db4437;
+}
+
+    .btn-google:hover {
+        background: #db4437;
+        color: #fff;
+    }
+
+.btn-facebook {
+    background: #3b5998;
+    color: #fff;
+    border: 1px solid #3b5998;
+}
+
+    .btn-facebook:hover {
+        background: #2d4373;
+        color: #fff;
+    }
+
+/* Divider alignment */
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+    .divider span {
+        flex: 1;
+        height: 1px;
+        background: #ccc;
+    }
+
+    .divider p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #999;
+    }
+
+/* Responsive */
+@media (max-width: 992px) {
+    .register-container {
+        flex-direction: column;
+    }
+
+    .register-left {
+        height: 40vh;
+    }
+
+    .register-right {
+        flex: none;
+        height: 60vh;
+        padding: 30px 20px;
+        overflow-y: auto;
+    }
+}

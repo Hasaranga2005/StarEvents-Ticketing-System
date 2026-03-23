@@ -1,0 +1,958 @@
+﻿@{
+    ViewData["Title"] = "Customer Dashboard";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: var(--shadow);
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+
+            .profile-avatar:hover {
+                transform: scale(1.05);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .achievement-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: var(--gradient-warning);
+            color: white;
+            margin: 0 auto 10px;
+            transition: all 0.3s ease;
+        }
+
+            .achievement-badge:hover {
+                transform: scale(1.1) rotate(10deg);
+            }
+
+        .quick-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-stat {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .quick-stat::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .quick-stat:hover::before {
+                left: 100%;
+            }
+
+            .quick-stat:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .event-card-enhanced {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            height: 100%;
+            position: relative;
+        }
+
+            .event-card-enhanced::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: var(--gradient);
+                transform: scaleX(0);
+                transition: transform 0.3s ease;
+            }
+
+            .event-card-enhanced:hover::before {
+                transform: scaleX(1);
+            }
+
+            .event-card-enhanced:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .event-image-enhanced {
+            height: 160px;
+            background: var(--gradient);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            overflow: hidden;
+        }
+
+            .event-image-enhanced::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(45deg, rgba(255,255,255,0.1), transparent);
+            }
+
+        .event-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .loyalty-progress-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .achievement-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .achievement-item:hover {
+                background: rgba(255,255,255,0.1);
+                transform: scale(1.05);
+            }
+
+        .notification-item {
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+            background: white;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .notification-item:hover {
+                transform: translateX(5px);
+                box-shadow: var(--shadow);
+            }
+
+            .notification-item.unread {
+                border-left-color: var(--danger);
+                background: #fef2f2;
+            }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .quick-action-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: var(--border-radius);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .quick-action-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .quick-action-btn:hover::before {
+                left: 100%;
+            }
+
+            .quick-action-btn:hover {
+                border-color: var(--primary);
+                transform: translateY(-3px);
+                box-shadow: var(--shadow);
+            }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover .action-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .recent-activity {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+            .recent-activity::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            .recent-activity::-webkit-scrollbar-thumb {
+                background: var(--gradient-primary);
+                border-radius: 2px;
+            }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .activity-item:hover {
+                background: #f8fafc;
+                transform: translateX(5px);
+            }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover .activity-icon {
+            transform: scale(1.1);
+        }
+
+        .activity-icon.booking {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .activity-icon.redemption {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .activity-icon.event {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .activity-icon.payment {
+            background: var(--gradient-info);
+            color: white;
+        }
+
+        /* === REAL-TIME STATS ANIMATION === */
+        .stat-counter {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* === ENHANCED LOADING STATES === */
+        .skeleton-loader {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @@keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* === ENHANCED RESPONSIVE DESIGN === */
+        @@media (max-width: 768px) {
+            .quick-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .achievement-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .quick-stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* === DARK MODE SUPPORT === */
+        @@media (prefers-color-scheme: dark) {
+            .stat-card,
+            .quick-stat,
+            .event-card-enhanced,
+            .quick-action-btn,
+            .notification-item {
+                background: #1f2937;
+                color: white;
+            }
+
+            .stat-value {
+                color: white;
+            }
+
+            .activity-item:hover {
+                background: #374151;
+            }
+        }
+
+        /* === ENHANCED GRADIENT EFFECTS === */
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4);
+            padding: 2px;
+            border-radius: var(--border-radius);
+        }
+
+            .gradient-border > div {
+                background: white;
+                border-radius: calc(var(--border-radius) - 2px);
+                padding: 1.5rem;
+            }
+
+        /* === PULSING ANIMATION FOR IMPORTANT ITEMS === */
+        .pulse-important {
+            animation: pulse-important 2s infinite;
+        }
+
+        @@keyframes pulse-important {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+        }
+
+        /* === FLOATING ANIMATION === */
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* === GLOW EFFECTS === */
+        .glow-on-hover {
+            transition: all 0.3s ease;
+        }
+
+            .glow-on-hover:hover {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+            }
+
+        /* === ENHANCED TYPOGRAPHY === */
+        .text-gradient {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* === CUSTOM BADGES === */
+        .badge-premium {
+            background: var(--gradient-warning);
+            color: white;
+            font-weight: 600;
+        }
+
+        .badge-vip {
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .badge-exclusive {
+            background: var(--gradient-success);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* === ENHANCED NAVIGATION === */
+        .customer-nav {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 50%, #5b21b6 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #fff, #c7d2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+            margin: 0 0.25rem;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateY(-2px);
+            }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            transform: translate(25%, -25%);
+            background: linear-gradient(45deg, #ef4444, #f97316);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* === COMPACT HERO SECTION === */
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 50%, #5b21b6 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .dashboard-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.05)"><polygon points="0,0 1000,50 1000,100 0,100"/></svg>') no-repeat bottom;
+                background-size: cover;
+            }
+
+        .welcome-section {
+            position: relative;
+            z-index: 2;
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loyalty-display {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-3d {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-3d {
+            height: 100%;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 5px;
+            position: relative;
+            transition: width 1s ease-in-out;
+        }
+
+            .progress-bar-3d::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(transparent, rgba(255, 255, 255, 0.3), transparent);
+            }
+    </style>
+}
+
+<!-- Compact Professional Header -->
+<section class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center welcome-section">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="/images/avatars/avatar1.jpg" alt="Profile" class="profile-avatar me-3">
+                    <div>
+                        <h1 class="display-5 fw-bold mb-1">Welcome back, <span class="gradient-text" id="userNameHero">Valued Customer!</span> 👋</h1>
+                        <p class="lead mb-0" id="userBio">Your next unforgettable experience awaits!</p>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="@Url.Action("SearchEvents", "Customer")" class="btn btn-light btn-glow">
+                        <i class="bi bi-search me-2"></i>Explore Events
+                    </a>
+                    <a href="@Url.Action("MyBookings", "Customer")" class="btn btn-outline-light">
+                        <i class="bi bi-ticket-perforated me-2"></i>View Tickets
+                    </a>
+                    <a href="@Url.Action("LoyaltyRewards", "Customer")" class="btn btn-outline-light">
+                        <i class="bi bi-gift me-2"></i>Redeem Points
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="loyalty-display text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-trophy display-6 text-warning mb-2"></i>
+                        <h4 class="text-white mb-1" id="loyaltyLevel">Loading...</h4>
+                        <p class="text-light mb-2" id="loyaltyPoints">0 Points</p>
+                    </div>
+                    <div class="progress-3d mb-2">
+                        <div class="progress-bar-3d" id="loyaltyProgress" style="width: 0%"></div>
+                    </div>
+                    <small class="text-light" id="nextLevelText">Loading progress...</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Grid -->
+<div class="container mb-5">
+    <div class="quick-stats-grid" id="quickStatsGrid">
+        <!-- Stats will be loaded dynamically -->
+        <div class="quick-stat skeleton-loader" style="height: 120px;"></div>
+        <div class="quick-stat skeleton-loader" style="height: 120px;"></div>
+        <div class="quick-stat skeleton-loader" style="height: 120px;"></div>
+        <div class="quick-stat skeleton-loader" style="height: 120px;"></div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg glow-on-hover">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+                            <span class="badge bg-primary" id="quickActionsBadge">Fast Access</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions-grid" id="quickActionsGrid">
+                                <div class="quick-action-btn" onclick="location.href='@Url.Action("SearchEvents", "Customer")'">
+                                    <div class="action-icon">
+                                        <i class="bi bi-search-heart"></i>
+                                    </div>
+                                    <div class="fw-semibold">Discover Events</div>
+                                    <small class="text-muted">Find your next adventure</small>
+                                </div>
+                                <div class="quick-action-btn" onclick="quickRedeem(100)">
+                                    <div class="action-icon">
+                                        <i class="bi bi-gift"></i>
+                                    </div>
+                                    <div class="fw-semibold">Redeem 100pts</div>
+                                    <small class="text-muted">Quick reward</small>
+                                </div>
+                                <div class="quick-action-btn" onclick="shareReferral()">
+                                    <div class="action-icon">
+                                        <i class="bi bi-share"></i>
+                                    </div>
+                                    <div class="fw-semibold">Refer Friends</div>
+                                    <small class="text-muted">Earn 100 points</small>
+                                </div>
+                                <div class="quick-action-btn" onclick="location.href='@Url.Action("Support", "Customer")'">
+                                    <div class="action-icon">
+                                        <i class="bi bi-headset"></i>
+                                    </div>
+                                    <div class="fw-semibold">Get Help</div>
+                                    <small class="text-muted">24/7 Support</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Events -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Your Upcoming Events</h5>
+                            <a href="@Url.Action("MyBookings", "Customer")" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div id="upcomingEventsContainer">
+                                <div class="text-center py-5">
+                                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                                    <p class="text-muted">Loading upcoming events...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popular Events -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="bi bi-fire me-2"></i>Trending Events You Might Like</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="popularEventsContainer">
+                                <div class="text-center py-4">
+                                    <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                                    <p class="text-muted small">Loading recommendations...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Recent Activity -->
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+                </div>
+                <div class="card-body recent-activity" id="recentActivityContainer">
+                    <div class="text-center py-4">
+                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                        <p class="text-muted small">Loading activity...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center" id="quickStatsContainer">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3 skeleton-loader" style="height: 100px;"></div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3 skeleton-loader" style="height: 100px;"></div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3 skeleton-loader" style="height: 100px;"></div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3 skeleton-loader" style="height: 100px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Achievements</h5>
+                </div>
+                <div class="card-body">
+                    <div class="achievement-grid" id="achievementsContainer">
+                        <div class="achievement-item skeleton-loader" style="height: 100px;"></div>
+                        <div class="achievement-item skeleton-loader" style="height: 100px;"></div>
+                        <div class="achievement-item skeleton-loader" style="height: 100px;"></div>
+                        <div class="achievement-item skeleton-loader" style="height: 100px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Real-time Notification Toast -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <i class="bi bi-bell text-primary me-2"></i>
+            <strong class="me-auto">StarEvents</strong>
+            <small>Just now</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastMessage">
+            Hello, world! This is a toast message.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let dashboardData = {};
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            try {
+                showLoadingStates();
+
+                const response = await fetch('@Url.Action("GetDashboardData", "Customer")');
+                if (!response.ok) throw new Error('Network error');
+
+                const result = await response.json();
+                console.log("API RESULT:", result);
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load dashboard data');
+                }
+
+                dashboardData = result.data;
+                updateDashboardUI(result.data);
+                hideLoadingStates();
+
+            } catch (error) {
+                console.error(error);
+                showErrorState('Failed to load dashboard data: ' + error.message);
+                hideLoadingStates();
+            }
+        }
+
+        function showLoadingStates() {
+            document.querySelectorAll('.skeleton-loader').forEach(el => el.style.display = 'block');
+        }
+
+        function hideLoadingStates() {
+            document.querySelectorAll('.skeleton-loader').forEach(el => el.style.display = 'none');
+        }
+
+        function showErrorState(message) {
+            document.getElementById('quickStatsGrid').innerHTML = `
+                <div class="text-center py-5">
+                    <h5 class="text-danger">Oops! Something went wrong</h5>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="loadDashboardData()">Retry</button>
+                </div>
+            `;
+        }
+
+        // ===================== MAIN UI UPDATE =====================
+        function updateDashboardUI(data) {
+            updateUserInfo(data);
+            updateQuickStats(data);
+            updateLoyaltyInfo(data);
+            updateUpcomingEvents(data.upcomingEvents || []);
+            updateRecentActivity(data.recentBookings || []);
+            updateAchievements(data);
+        }
+
+        function updateUserInfo(data) {
+            document.getElementById('userNameHero').textContent = data.userName || 'Valued Customer';
+            document.getElementById('userBio').textContent = data.userBio || '';
+        }
+
+        function updateQuickStats(data) {
+            const grid = document.getElementById('quickStatsGrid');
+            grid.innerHTML = '';
+
+            const stats = [
+                { value: data.upcomingBookings, label: 'Upcoming Events' },
+                { value: data.totalBookings, label: 'Total Bookings' },
+                { value: data.loyaltyPoints, label: 'Loyalty Points' },
+                { value: `$${data.totalSpent}`, label: 'Total Spent' }
+            ];
+
+            stats.forEach(s => {
+                grid.innerHTML += `
+                    <div class="quick-stat">
+                        <div class="stat-value">${s.value ?? 0}</div>
+                        <div class="stat-label">${s.label}</div>
+                    </div>
+                `;
+            });
+
+            updateQuickStatsContainer(data);
+        }
+
+        function updateLoyaltyInfo(data) {
+            document.getElementById('loyaltyLevel').textContent = `${data.loyaltyLevel} Status`;
+            document.getElementById('loyaltyPoints').textContent = `${data.loyaltyPoints} Points`;
+            document.getElementById('loyaltyProgress').style.width = `${data.progressPercentage}%`;
+
+            const needed = data.nextLevelPoints - data.loyaltyPoints;
+            document.getElementById('nextLevelText').textContent = `${needed} points to next level`;
+        }
+
+        function updateUpcomingEvents(events) {
+            const container = document.getElementById('upcomingEventsContainer');
+            container.innerHTML = '';
+
+            if (!events.length) {
+                container.innerHTML = `<p class="text-muted text-center">No upcoming events</p>`;
+                return;
+            }
+
+            let html = '<div class="row">';
+            events.forEach(e => {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="event-card-enhanced">
+                            <div class="p-3">
+                                <h6>${e.title}</h6>
+                                <small>${new Date(e.date).toLocaleDateString()} • ${e.location}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        function updateRecentActivity(list) {
+            const container = document.getElementById('recentActivityContainer');
+            container.innerHTML = '';
+
+            if (!list.length) {
+                container.innerHTML = `<p class="text-muted text-center">No recent activity</p>`;
+                return;
+            }
+
+            list.forEach(a => {
+                container.innerHTML += `
+                    <div class="activity-item">
+                        <div class="activity-icon booking"><i class="bi bi-ticket"></i></div>
+                        <div>
+                            <strong>${a.eventName}</strong><br>
+                            <small>${new Date(a.bookedAt).toLocaleDateString()} • $${a.amount}</small>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateAchievements(data) {
+            const c = document.getElementById('achievementsContainer');
+            c.innerHTML = `
+                <div class="achievement-item">
+                    <div class="achievement-badge"><i class="bi bi-star"></i></div>
+                    <strong>${data.totalBookings} Events</strong>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-badge"><i class="bi bi-cash"></i></div>
+                    <strong>$${data.totalSpent} Spent</strong>
+                </div>
+            `;
+        }
+
+        function updateQuickStatsContainer(data) {
+            const c = document.getElementById('quickStatsContainer');
+            c.innerHTML = `
+                <div class="col-6"><strong>${data.favoriteCategory}</strong><br><small>Favorite</small></div>
+                <div class="col-6"><strong>${data.totalEvents}</strong><br><small>Events Available</small></div>
+            `;
+        }
+    </script>
+}

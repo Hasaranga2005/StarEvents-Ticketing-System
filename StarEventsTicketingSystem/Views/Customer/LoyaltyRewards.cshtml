@@ -1,0 +1,989 @@
+﻿@{
+    ViewData["Title"] = "Loyalty Rewards";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+
+@section Styles {
+<style>
+    /* Enhanced Rewards Page Styles */
+    .rewards-hero {
+        background: var(--gradient-warning);
+        color: white;
+        padding: 5rem 0 3rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .rewards-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 30% 70%, rgba(255, 215, 0, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 30%, rgba(255, 140, 0, 0.15) 0%, transparent 50%);
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .trophy-animation {
+        font-size: 4rem;
+        animation: bounce 2s infinite;
+        display: inline-block;
+    }
+
+    @@keyframes bounce {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    .points-display {
+        font-size: 4rem;
+        font-weight: 900;
+        background: linear-gradient(45deg, #FFD700, #FFA500, #FF8C00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 20px rgba(255, 165, 0, 0.3);
+    }
+
+    .level-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .level-bronze {
+        background: linear-gradient(135deg, #CD7F32, #A0522D);
+        color: white;
+    }
+
+    .level-silver {
+        background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+        color: #333;
+    }
+
+    .level-gold {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: #333;
+    }
+
+    .level-platinum {
+        background: linear-gradient(135deg, #E5E4E2, #C0C0C0);
+        color: #333;
+    }
+
+    .level-diamond {
+        background: linear-gradient(135deg, #B9F2FF, #7DF9FF);
+        color: #333;
+    }
+
+    .rewards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .reward-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        cursor: pointer;
+        height: 100%;
+    }
+
+    .reward-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .reward-card.premium {
+        border: 2px solid #FFD700;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .reward-card.premium::before {
+        content: 'PREMIUM';
+        position: absolute;
+        top: 15px;
+        right: -30px;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #333;
+        padding: 0.25rem 2rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        transform: rotate(45deg);
+        z-index: 2;
+        box-shadow: 0 2px 10px rgba(255, 165, 0, 0.3);
+    }
+
+    .reward-image {
+        height: 180px;
+        background: var(--gradient);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3.5rem;
+    }
+
+    .reward-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .progress-timeline {
+        position: relative;
+        padding: 2rem 0;
+    }
+
+    .timeline-track {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(90deg, #CD7F32, #C0C0C0, #FFD700, #E5E4E2, #B9F2FF);
+        border-radius: 4px;
+        transform: translateY(-50%);
+        z-index: 1;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 2;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .timeline-marker:hover {
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    .timeline-marker.active {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+
+    .timeline-label {
+        position: absolute;
+        top: calc(50% + 30px);
+        transform: translateX(-50%);
+        font-weight: 600;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .stat-item {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .stat-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+    }
+
+    .achievements-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+
+    .achievement-item {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .achievement-item:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .achievement-item.locked {
+        opacity: 0.5;
+        filter: grayscale(1);
+    }
+
+    .achievement-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+        font-size: 1.25rem;
+    }
+
+    .redemption-history {
+        max-height: 400px;
+        overflow-y: auto;
+        margin-top: 2rem;
+    }
+
+    .history-item {
+        display: flex;
+        align-items: center;
+        padding: 1.25rem;
+        border-bottom: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+
+    .history-item:hover {
+        background: #f8fafc;
+        transform: translateX(5px);
+    }
+
+    .history-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        flex-shrink: 0;
+        font-size: 1.25rem;
+    }
+
+    .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 9999;
+    }
+
+    @@keyframes confetti-fall {
+        0% {
+            opacity: 1;
+            transform: translateY(-100vh) rotate(0deg);
+        }
+        100% {
+            opacity: 0;
+            transform: translateY(100vh) rotate(720deg);
+        }
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .loading-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+
+    .spinner-glow {
+        width: 80px;
+        height: 80px;
+        border: 4px solid transparent;
+        border-top-color: #FFD700;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+}
+
+<div id="particles-js"></div>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner-glow"></div>
+        <h4 class="mt-3">Processing Your Reward...</h4>
+        <p class="text-muted">This will just take a moment!</p>
+    </div>
+</div>
+
+<section class="rewards-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="trophy-animation">
+                        <i class="bi bi-trophy-fill"></i>
+                    </div>
+                    <div class="ms-4">
+                        <h1 class="display-4 fw-bold mb-2">Loyalty Rewards</h1>
+                        <p class="lead mb-0">Unlock exclusive benefits with your loyalty points</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="bg-white rounded-3 p-4 shadow-lg">
+                    <p class="text-muted mb-2">Your Points Balance</p>
+                    <div class="points-display" id="pointsBalance">0</div>
+                    <div id="levelBadge" class="level-badge level-bronze mt-2">Bronze Member</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Your Loyalty Journey</h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress-timeline">
+                        <div class="timeline-track"></div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="progress-3d">
+                            <div class="progress-bar-3d" id="loyaltyProgress" style="width: 0%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small>Current Level</small>
+                            <small id="nextLevelInfo">Next Level: 500 points</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Rewards -->
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-gift me-2"></i>Available Rewards</h5>
+                    <span class="badge bg-primary" id="rewardsCount">Loading...</span>
+                </div>
+                <div class="card-body">
+                    <div class="rewards-grid" id="rewardsGrid">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-award me-2"></i>Achievements</h5>
+                </div>
+                <div class="card-body">
+                    <div class="achievements-container" id="achievementsGrid">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Rewards Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon-wrapper" style="background: linear-gradient(135deg, #10b981, #34d399); color: white;">
+                                <i class="bi bi-gift"></i>
+                            </div>
+                            <div class="h4" id="redeemedCount">0</div>
+                            <small class="text-muted">Rewards Redeemed</small>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon-wrapper" style="background: linear-gradient(135deg, #06b6d4, #22d3ee); color: white;">
+                                <i class="bi bi-star"></i>
+                            </div>
+                            <div class="h4" id="totalPointsEarned">0</div>
+                            <small class="text-muted">Total Points Earned</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Redemptions</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewAllHistory()">View All</button>
+                </div>
+                <div class="card-body">
+                    <div class="redemption-history" id="redemptionHistory">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-1"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6>Earn Points</h6>
+                            <p class="text-muted small mb-0">Get 10 points for every $1 spent on bookings</p>
+                        </div>
+                    </div>
+                    <div class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-2"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6>Level Up</h6>
+                            <p class="text-muted small mb-0">Reach higher tiers for better rewards</p>
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                <i class="bi bi-3"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6>Redeem Rewards</h6>
+                            <p class="text-muted small mb-0">Exchange points for exclusive benefits</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-glow" onclick="showEarnPointsModal()">
+                            <i class="bi bi-plus-circle me-2"></i>Earn More Points
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="shareReferral()">
+                            <i class="bi bi-share me-2"></i>Refer a Friend
+                        </button>
+                        <button class="btn btn-outline-warning" onclick="showPointsHistory()">
+                            <i class="bi bi-list-check me-2"></i>View Points History
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="redeemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Redeem Reward</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="reward-image rounded mb-3" id="modalRewardImage">
+                        <i class="bi bi-gift"></i>
+                    </div>
+                    <h4 id="modalRewardName">Reward Name</h4>
+                    <p class="text-muted" id="modalRewardDescription">Reward description here</p>
+                </div>
+                <div class="alert alert-warning">
+                    <div class="d-flex">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <div>
+                            <strong>Points Required:</strong>
+                            <div class="h4 mt-1" id="modalPointsRequired">0</div>
+                            <small class="text-muted">This will deduct points from your balance</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmRedemption">
+                    <label class="form-check-label" for="confirmRedemption">
+                        I understand this will use my loyalty points
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-glow" id="confirmRedeemBtn" disabled>
+                    <i class="bi bi-gift me-2"></i>Redeem Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let userPoints = 0;
+    let currentLevel = "bronze";
+    let selectedReward = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadLoyaltyData();
+        initializeConfetti();
+        
+        document.getElementById('confirmRedemption').addEventListener('change', function() {
+            document.getElementById('confirmRedeemBtn').disabled = !this.checked;
+        });
+    });
+
+    async function loadLoyaltyData() {
+        try {
+        const response = await fetch('@Url.Action("GetLoyaltyData", "Customer")');
+                    const data = await response.json();
+            
+            if (data.success) {
+                userPoints = data.data.currentPoints;
+                currentLevel = data.data.loyaltyLevel.toLowerCase();
+                
+                updateUI(data.data);
+                createTimeline(data.data);
+                loadRewards(data.data.availableRewards);
+                loadAchievements();
+                loadRedemptionHistory(data.data.redemptionHistory);
+            }
+        } catch (error) {
+            console.error('Error loading loyalty data:', error);
+            showNotification('Failed to load loyalty data', 'error');
+        }
+    }
+
+    function updateUI(data) {
+        document.getElementById('pointsBalance').textContent = userPoints.toLocaleString();
+        
+        const levelBadge = document.getElementById('levelBadge');
+        levelBadge.className = `level-badge level-${currentLevel} mt-2`;
+        levelBadge.textContent = `${capitalizeFirstLetter(currentLevel)} Member`;
+        
+        const progressBar = document.getElementById('loyaltyProgress');
+        progressBar.style.width = `${data.progressPercentage}%`;
+        
+        const nextLevelInfo = document.getElementById('nextLevelInfo');
+        nextLevelInfo.textContent = `Next Level: ${data.nextLevelPoints} points`;
+        
+        document.getElementById('redeemedCount').textContent = data.redemptionHistory?.length || 0;
+        document.getElementById('totalPointsEarned').textContent = (userPoints + (data.redemptionHistory?.reduce((sum, r) => sum + r.pointsUsed, 0) || 0)).toLocaleString();
+    }
+
+    function createTimeline(data) {
+        const levels = [
+            { name: 'Bronze', points: 0, icon: 'bi-trophy' },
+            { name: 'Silver', points: 500, icon: 'bi-trophy-fill' },
+            { name: 'Gold', points: 1000, icon: 'bi-star' },
+            { name: 'Platinum', points: 2000, icon: 'bi-gem' },
+            { name: 'Diamond', points: 5000, icon: 'bi-diamond' }
+        ];
+
+        const timeline = document.querySelector('.progress-timeline');
+        
+        levels.forEach((level, index) => {
+            const percentage = (index / (levels.length - 1)) * 100;
+            const isCurrent = level.name.toLowerCase() === currentLevel;
+            const isUnlocked = userPoints >= level.points;
+            
+            const marker = document.createElement('div');
+            marker.className = `timeline-marker ${isCurrent ? 'active' : ''} ${isUnlocked ? 'unlocked' : 'locked'}`;
+            marker.style.left = `${percentage}%`;
+            
+            if (isUnlocked) {
+                marker.style.background = getLevelColor(level.name);
+                marker.innerHTML = `<i class="${level.icon}"></i>`;
+                marker.title = `${level.name} (${level.points} points)`;
+            } else {
+                marker.style.background = '#e5e7eb';
+                marker.innerHTML = '<i class="bi bi-lock"></i>';
+                marker.title = `Locked: ${level.points} points required`;
+            }
+            
+            const label = document.createElement('div');
+            label.className = 'timeline-label';
+            label.style.left = `${percentage}%`;
+            label.textContent = level.name;
+            
+            timeline.appendChild(marker);
+            timeline.appendChild(label);
+        });
+    }
+
+    function getLevelColor(levelName) {
+        const colors = {
+            'Bronze': 'linear-gradient(135deg, #CD7F32, #A0522D)',
+            'Silver': 'linear-gradient(135deg, #C0C0C0, #A9A9A9)',
+            'Gold': 'linear-gradient(135deg, #FFD700, #FFA500)',
+            'Platinum': 'linear-gradient(135deg, #E5E4E2, #C0C0C0)',
+            'Diamond': 'linear-gradient(135deg, #B9F2FF, #7DF9FF)'
+        };
+        return colors[levelName] || colors['Bronze'];
+    }
+
+    function loadRewards(rewards) {
+        const rewardsGrid = document.getElementById('rewardsGrid');
+        const rewardsCount = document.getElementById('rewardsCount');
+        
+        rewardsGrid.innerHTML = '';
+        rewardsCount.textContent = `${rewards.length} Available`;
+        
+        rewards.forEach(reward => {
+            const canRedeem = userPoints >= reward.pointsRequired;
+            const isPremium = reward.type === 'experience' || reward.type === 'upgrade';
+            
+            const rewardCard = document.createElement('div');
+            rewardCard.className = `reward-card ${isPremium ? 'premium' : ''}`;
+            rewardCard.onclick = () => showRedeemModal(reward);
+            
+            const icon = getRewardIcon(reward.type);
+            const iconColor = getRewardColor(reward.type);
+            
+            rewardCard.innerHTML = `
+                <div class="reward-image" style="background: ${iconColor};">
+                    <i class="${icon}"></i>
+                    <span class="reward-badge">${reward.pointsRequired} pts</span>
+                </div>
+                <div class="p-3">
+                    <h6 class="fw-bold mb-2">${reward.name}</h6>
+                    <p class="text-muted small mb-3">${reward.description}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge ${isPremium ? 'bg-warning' : 'bg-primary'}">${capitalizeFirstLetter(reward.type)}</span>
+                        <button class="btn btn-sm ${canRedeem ? 'btn-primary' : 'btn-outline-secondary'}" 
+                                ${canRedeem ? '' : 'disabled'}>
+                            ${canRedeem ? 'Redeem' : 'Insufficient Points'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            rewardsGrid.appendChild(rewardCard);
+        });
+    }
+
+    function getRewardIcon(type) {
+        const icons = {
+            'discount': 'bi-percent',
+            'upgrade': 'bi-arrow-up-circle',
+            'ticket': 'bi-ticket-perforated',
+            'experience': 'bi-stars',
+            'merchandise': 'bi-box-seam'
+        };
+        return icons[type] || 'bi-gift';
+    }
+
+    function getRewardColor(type) {
+        const colors = {
+            'discount': 'var(--gradient-success)',
+            'upgrade': 'var(--gradient-warning)',
+            'ticket': 'var(--gradient-primary)',
+            'experience': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            'merchandise': 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)'
+        };
+        return colors[type] || 'var(--gradient)';
+    }
+
+    function loadAchievements() {
+        const achievements = [
+            { id: 1, name: 'First Timer', description: 'Attend your first event', icon: 'bi-1-circle', points: 100, unlocked: true },
+            { id: 2, name: 'Regular', description: 'Attend 5 events', icon: 'bi-5-circle', points: 250, unlocked: true },
+            { id: 3, name: 'VIP', description: 'Attend 10 events', icon: 'bi-award', points: 500, unlocked: false },
+            { id: 4, name: 'Big Spender', description: 'Spend $1000', icon: 'bi-cash-stack', points: 1000, unlocked: false },
+            { id: 5, name: 'Early Bird', description: 'Book 3 early bird tickets', icon: 'bi-alarm', points: 300, unlocked: true },
+            { id: 6, name: 'Social Butterfly', description: 'Refer 5 friends', icon: 'bi-people', points: 500, unlocked: false }
+        ];
+
+        const achievementsGrid = document.getElementById('achievementsGrid');
+        achievementsGrid.innerHTML = '';
+
+        achievements.forEach(achievement => {
+            const achievementItem = document.createElement('div');
+            achievementItem.className = `achievement-item ${achievement.unlocked ? '' : 'locked'}`;
+            achievementItem.title = achievement.unlocked ? achievement.description : 'Locked: ' + achievement.description;
+            
+            achievementItem.innerHTML = `
+                <div class="achievement-icon" style="background: ${achievement.unlocked ? 'var(--gradient-warning)' : '#e5e7eb'}; color: ${achievement.unlocked ? '#333' : '#6c757d'};">
+                    <i class="${achievement.icon}"></i>
+                </div>
+                <h6 class="mb-1">${achievement.name}</h6>
+                <small class="text-muted">${achievement.points} pts</small>
+            `;
+            
+            achievementsGrid.appendChild(achievementItem);
+        });
+    }
+
+    function loadRedemptionHistory(history) {
+        const historyContainer = document.getElementById('redemptionHistory');
+        
+        if (!history || history.length === 0) {
+            historyContainer.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-gift display-4 text-muted mb-3"></i>
+                    <h6 class="text-muted">No redemption history</h6>
+                    <p class="text-muted small">Your redemption history will appear here</p>
+                </div>
+            `;
+            return;
+        }
+        
+        historyContainer.innerHTML = '';
+        
+        history.forEach(item => {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            
+            historyItem.innerHTML = `
+                <div class="history-icon" style="background: var(--gradient-warning); color: white;">
+                    <i class="bi bi-gift"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1">${item.rewardName}</h6>
+                    <p class="text-muted mb-1 small">${item.pointsUsed} points redeemed</p>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar me-1"></i>${new Date(item.redeemedAt).toLocaleDateString()}
+                    </small>
+                </div>
+                <span class="badge bg-success">Completed</span>
+            `;
+            
+            historyContainer.appendChild(historyItem);
+        });
+    }
+
+    function showRedeemModal(reward) {
+        selectedReward = reward;
+        
+        if (userPoints < reward.pointsRequired) {
+            showNotification(`You need ${reward.pointsRequired - userPoints} more points to redeem this reward`, 'warning');
+            return;
+        }
+        
+        document.getElementById('modalRewardName').textContent = reward.name;
+        document.getElementById('modalRewardDescription').textContent = reward.description;
+        document.getElementById('modalPointsRequired').textContent = reward.pointsRequired;
+        
+        const modalImage = document.getElementById('modalRewardImage');
+        modalImage.style.background = getRewardColor(reward.type);
+        modalImage.innerHTML = `<i class="${getRewardIcon(reward.type)}"></i>`;
+        
+        document.getElementById('confirmRedemption').checked = false;
+        document.getElementById('confirmRedeemBtn').disabled = true;
+        
+        const modal = new bootstrap.Modal(document.getElementById('redeemModal'));
+        modal.show();
+    }
+
+    async function redeemReward() {
+        if (!selectedReward || !document.getElementById('confirmRedemption').checked) {
+            return;
+        }
+        
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        loadingOverlay.classList.add('active');
+        
+        try {
+                    const response = await fetch('@Url.Action("RedeemReward", "Customer")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify({
+                rewardId: selectedReward.id,
+                pointsRequired: selectedReward.pointsRequired
+            })
+        });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                userPoints = result.newPoints;
+                document.getElementById('pointsBalance').textContent = userPoints.toLocaleString();
+                
+                launchConfetti();
+                showNotification(result.message, 'success');
+                
+                const modal = bootstrap.Modal.getInstance(document.getElementById('redeemModal'));
+                modal.hide();
+                
+                setTimeout(() => {
+                    loadLoyaltyData();
+                }, 1000);
+            } else {
+                showNotification(result.message, 'error');
+            }
+        } catch (error) {
+            showNotification('Error redeeming reward', 'error');
+        } finally {
+            loadingOverlay.classList.remove('active');
+        }
+    }
+
+    function launchConfetti() {
+        const colors = ['#FFD700', '#FFA500', '#FF8C00', '#FF4500', '#FF6347'];
+        
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animation = `confetti-fall ${Math.random() * 2 + 1}s linear forwards`;
+            confetti.style.animationDelay = Math.random() * 0.5 + 's';
+            
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                if (confetti.parentNode) {
+                    confetti.parentNode.removeChild(confetti);
+                }
+            }, 3000);
+        }
+    }
+
+    function initializeConfetti() {
+    }
+
+    function showEarnPointsModal() {
+        showNotification('More ways to earn points coming soon!', 'info');
+    }
+
+    function shareReferral() {
+        const referralCode = 'STAR' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        const shareText = `Join StarEvents and use my code ${referralCode} for 10% off! Earn loyalty points on every booking!`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: 'StarEvents Referral',
+                text: shareText,
+                url: window.location.origin
+            });
+        } else {
+            navigator.clipboard.writeText(shareText).then(() => {
+                showNotification('Referral link copied to clipboard!', 'success');
+            });
+        }
+    }
+
+    function showPointsHistory() {
+        showNotification('Points history feature coming soon!', 'info');
+    }
+
+    function viewAllHistory() {
+        showNotification('View all history feature coming soon!', 'info');
+    }
+
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = `
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        `;
+        notification.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2 fs-5"></i>
+                <div>${message}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+
+    function capitalizeFirstLetter(string) {
+        return string.charAt(0).toUpperCase() + string.slice(1);
+    }
+
+    window.redeemReward = redeemReward;
+    window.shareReferral = shareReferral;
+    window.showEarnPointsModal = showEarnPointsModal;
+    window.showPointsHistory = showPointsHistory;
+    window.viewAllHistory = viewAllHistory;
+</script>
+}

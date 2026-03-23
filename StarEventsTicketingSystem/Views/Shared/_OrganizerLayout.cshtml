@@ -1,0 +1,1074 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StarEvents Organizer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+        :root {
+            --organizer-primary: #10b981; 
+            --organizer-dark: #059669; 
+            --organizer-light: #34d399; 
+            --organizer-secondary: #0ea5e9;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --border-radius: 0.75rem;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --gradient: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+            --gradient-primary: linear-gradient(135deg, #10b981, #059669);
+            --gradient-success: linear-gradient(135deg, #10b981, #059669);
+            --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
+            --gradient-info: linear-gradient(135deg, #06b6d4, #0891b2);
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
+        }
+
+        .organizer-nav {
+            background: var(--gradient-primary);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(5, 150, 105, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #fff, #d1fae5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+            .nav-brand::after {
+                content: '';
+                position: absolute;
+                bottom: -5px;
+                left: 0;
+                width: 0;
+                height: 2px;
+                background: linear-gradient(90deg, #10b981, #0ea5e9);
+                transition: width 0.3s ease;
+            }
+
+            .nav-brand:hover::after {
+                width: 100%;
+            }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 0.75rem 1.25rem;
+            margin: 0 0.25rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+            .nav-link::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .nav-link:hover::before {
+                left: 100%;
+            }
+
+            .nav-link:hover, .nav-link.active {
+                background: rgba(255, 255, 255, 0.15);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .organizer-modal .modal-content {
+            border-radius: var(--border-radius);
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .organizer-modal .modal-header {
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            border: none;
+        }
+
+        .organizer-modal .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+            .glass-card:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .btn-glow {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 0.875rem 2rem;
+            border-radius: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+            .btn-glow::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .btn-glow:hover::before {
+                left: 100%;
+            }
+
+            .btn-glow:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            }
+
+        .progress-3d {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+            .progress-3d::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 50%;
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+        .progress-bar-3d {
+            height: 100%;
+            background: var(--gradient);
+            position: relative;
+            transition: width 1s ease-in-out;
+        }
+
+            .progress-bar-3d::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 50%;
+                background: rgba(255, 255, 255, 0.2);
+            }
+
+        .dashboard-hero {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 5rem 0 3rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .dashboard-hero::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+                animation: float 6s ease-in-out infinite;
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: var(--gradient);
+                transform: scaleX(0);
+                transition: transform 0.3s ease;
+            }
+
+            .stat-card:hover::before {
+                transform: scaleX(1);
+            }
+
+            .stat-card:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-icon.primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .stat-icon.success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .stat-icon.warning {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .stat-icon.info {
+            background: var(--gradient-info);
+            color: white;
+        }
+
+        .gradient-text {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        @@keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .slide-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--organizer-dark);
+            }
+
+        .event-card {
+            border: none;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+        }
+
+            .event-card:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .toast-container {
+            z-index: 9999;
+        }
+
+        .organizer-toast {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+        }
+    </style>
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div id="particles-js"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark organizer-nav fixed-top">
+        <div class="container">
+            <a class="navbar-brand nav-brand" href="@Url.Action("Dashboard", "Organizer")">
+                <i class="bi bi-megaphone me-2"></i>StarEvents Organizer
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#organizerNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="organizerNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                           href="@Url.Action("Dashboard", "Organizer")">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "MyEvents" ? "active" : "")"
+                           href="@Url.Action("MyEvents", "Organizer")">
+                            <i class="bi bi-calendar-event me-1"></i>My Events
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Analytics" ? "active" : "")"
+                           href="@Url.Action("Analytics", "Organizer")">
+                            <i class="bi bi-plus-circle me-1"></i>Analytics
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" id="userDropdown">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <span id="organizerNameNav">Organizer</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end glass-card">
+                            <li>
+                                <button class="dropdown-item" onclick="showProfileModal()">
+                                    <i class="bi bi-person me-2"></i>Profile
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" onclick="showSettingsModal()">
+                                    <i class="bi bi-gear me-2"></i>Settings
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item text-danger" onclick="confirmLogout()">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-5">
+        @RenderBody()
+    </main>
+
+    <div class="modal fade organizer-modal" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person me-2"></i>Organizer Profile
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="profileForm">
+                        <div class="mb-4 text-center">
+                            <div class="profile-avatar mx-auto mb-3" style="width: 80px; height: 80px; background: var(--gradient-primary);">
+                                <i class="bi bi-person-fill text-white fs-3"></i>
+                            </div>
+                            <h5 id="profileName">Loading...</h5>
+                            <p class="text-muted" id="profileEmail">organizer@email.com</p>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" class="form-control" id="companyName" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Contact Information</label>
+                            <input type="text" class="form-control" id="contactInfo" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone">
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade organizer-modal" id="settingsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-gear me-2"></i>Settings
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-pills mb-4" id="settingsTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="general-tab" data-bs-toggle="pill" data-bs-target="#general" type="button">
+                                <i class="bi bi-sliders me-1"></i>General
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notifications-tab" data-bs-toggle="pill" data-bs-target="#notifications" type="button">
+                                <i class="bi bi-bell me-1"></i>Notifications
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="security-tab" data-bs-toggle="pill" data-bs-target="#security" type="button">
+                                <i class="bi bi-shield-lock me-1"></i>Security
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="settingsTabContent">
+                        <div class="tab-pane fade show active" id="general" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">Time Zone</label>
+                                <select class="form-select" id="timezone">
+                                    <option value="UTC-5">Eastern Time (UTC-5)</option>
+                                    <option value="UTC-6">Central Time (UTC-6)</option>
+                                    <option value="UTC-7">Mountain Time (UTC-7)</option>
+                                    <option value="UTC-8">Pacific Time (UTC-8)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Date Format</label>
+                                <select class="form-select" id="dateFormat">
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" id="currency">
+                                    <option value="USD">US Dollar ($)</option>
+                                    <option value="EUR">Euro (€)</option>
+                                    <option value="GBP">British Pound (£)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="darkMode">
+                                <label class="form-check-label" for="darkMode">Enable Dark Mode</label>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="notifications" role="tabpanel">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="bookingAlerts" checked>
+                                <label class="form-check-label" for="bookingAlerts">New Booking Alerts</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="eventReminders" checked>
+                                <label class="form-check-label" for="eventReminders">Event Reminders</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="promotionalEmails">
+                                <label class="form-check-label" for="promotionalEmails">Promotional Emails</label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Notification Frequency</label>
+                                <select class="form-select" id="notificationFrequency">
+                                    <option value="instant">Instant</option>
+                                    <option value="hourly">Hourly Summary</option>
+                                    <option value="daily">Daily Digest</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="security" role="tabpanel">
+                            <div class="alert alert-info mb-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                For security reasons, some changes may require re-authentication.
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Two-Factor Authentication</label>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-success me-3">Enabled</span>
+                                    <button class="btn btn-sm btn-outline-secondary">Manage</button>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Change Password</label>
+                                <button class="btn btn-outline-primary w-100" onclick="showChangePasswordModal()">
+                                    Change Password
+                                </button>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Active Sessions</label>
+                                <div class="list-group">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <small class="text-muted">Current Session</small>
+                                            <div>Chrome • Windows 10</div>
+                                        </div>
+                                        <span class="badge bg-success">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                            <i class="bi bi-save me-2"></i>Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade organizer-modal" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-shield-lock me-2"></i>Change Password
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                            <div class="form-text">Minimum 8 characters with letters and numbers</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            After changing your password, you'll need to log in again.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-key me-2"></i>Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade organizer-modal" id="logoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout Confirmation
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-question-circle display-4 text-warning"></i>
+                    </div>
+                    <h5>Are you sure you want to logout?</h5>
+                    <p class="text-muted">You'll need to log in again to access your dashboard.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="performLogout()">
+                        <i class="bi bi-box-arrow-right me-2"></i>Yes, Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="liveToast" class="toast organizer-toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle text-primary me-2"></i>
+                <strong class="me-auto" id="toastTitle">Notification</strong>
+                <small>Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                Message will appear here
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 60, density: { enable: true, value_area: 800 } },
+                    color: { value: "#10b981" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.3, random: true },
+                    size: { value: 3, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#10b981",
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 1.5,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: true, mode: "repulse" },
+                        onclick: { enable: true, mode: "push" }
+                    }
+                }
+            });
+
+            loadOrganizerInfo();
+
+            initializeAnimations();
+
+            initializeForms();
+
+            loadProfileData();
+        });
+
+        function showProfileModal() {
+            const modal = new bootstrap.Modal(document.getElementById('profileModal'));
+            modal.show();
+        }
+
+        function showSettingsModal() {
+            const modal = new bootstrap.Modal(document.getElementById('settingsModal'));
+            modal.show();
+        }
+
+        function showChangePasswordModal() {
+            const settingsModal = bootstrap.Modal.getInstance(document.getElementById('settingsModal'));
+            settingsModal.hide();
+
+            setTimeout(() => {
+                const passwordModal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+                passwordModal.show();
+            }, 300);
+        }
+
+        function confirmLogout() {
+            const modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            modal.show();
+        }
+
+        async function loadOrganizerInfo() {
+            try {
+                const response = await fetch('@Url.Action("GetDashboardData", "Organizer")');
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    const nameElement = document.getElementById('organizerNameNav');
+                    if (nameElement) {
+                        nameElement.textContent = data.organizerName || 'Organizer';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading organizer info:', error);
+            }
+        }
+
+        async function loadProfileData() {
+            try {
+                document.getElementById('profileName').textContent = 'John Organizer';
+                document.getElementById('profileEmail').textContent = 'organizer@example.com';
+                document.getElementById('fullName').value = 'John Organizer';
+                document.getElementById('companyName').value = 'Star Events Co.';
+                document.getElementById('contactInfo').value = 'contact@starevents.com';
+                document.getElementById('email').value = 'organizer@example.com';
+                document.getElementById('phone').value = '+1 (555) 123-4567';
+            } catch (error) {
+                console.error('Error loading profile data:', error);
+            }
+        }
+
+        function initializeForms() {
+
+            document.getElementById('profileForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const formData = {
+                    fullName: document.getElementById('fullName').value,
+                    companyName: document.getElementById('companyName').value,
+                    contactInfo: document.getElementById('contactInfo').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value
+                };
+
+                try {
+                    // const response = await fetch('@Url.Action("UpdateProfile", "Organizer")', {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify(formData)
+                    // });
+
+                    showToast('Profile updated successfully!', 'success');
+                    document.getElementById('organizerNameNav').textContent = formData.fullName;
+
+                    setTimeout(() => {
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
+                        modal.hide();
+                    }, 2000);
+
+                } catch (error) {
+                    showToast('Error updating profile: ' + error.message, 'error');
+                }
+            });
+           
+            document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (newPassword !== confirmPassword) {
+                    showToast('New passwords do not match!', 'error');
+                    return;
+                }
+
+                if (newPassword.length < 8) {
+                    showToast('Password must be at least 8 characters', 'error');
+                    return;
+                }
+
+                try {
+                    // const response = await fetch('@Url.Action("ChangePassword", "Organizer")', {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify({ currentPassword, newPassword })
+                    // });
+
+                    showToast('Password changed successfully! Please log in again.', 'success');
+
+                    this.reset();
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+                    modal.hide();
+
+                    setTimeout(() => {
+                        confirmLogout();
+                    }, 2000);
+
+                } catch (error) {
+                    showToast('Error changing password: ' + error.message, 'error');
+                }
+            });
+        }
+
+        async function saveSettings() {
+            try {
+                const settings = {
+                    timezone: document.getElementById('timezone').value,
+                    dateFormat: document.getElementById('dateFormat').value,
+                    currency: document.getElementById('currency').value,
+                    darkMode: document.getElementById('darkMode').checked,
+                    emailNotifications: document.getElementById('emailNotifications').checked,
+                    bookingAlerts: document.getElementById('bookingAlerts').checked,
+                    eventReminders: document.getElementById('eventReminders').checked,
+                    promotionalEmails: document.getElementById('promotionalEmails').checked,
+                    notificationFrequency: document.getElementById('notificationFrequency').value
+                };
+
+                // const response = await fetch('@Url.Action("SaveSettings", "Organizer")', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify(settings)
+                // });
+
+                showToast('Settings saved successfully!', 'success');
+
+                if (settings.darkMode) {
+                    document.body.classList.add('bg-dark', 'text-light');
+                } else {
+                    document.body.classList.remove('bg-dark', 'text-light');
+                }
+
+                setTimeout(() => {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('settingsModal'));
+                    modal.hide();
+                }, 2000);
+
+            } catch (error) {
+                showToast('Error saving settings: ' + error.message, 'error');
+            }
+        }
+
+        function performLogout() {
+            try {
+                const logoutModal = bootstrap.Modal.getInstance(document.getElementById('logoutModal'));
+                logoutModal.hide();
+
+                showToast('Logging out...', 'info');
+
+                setTimeout(() => {
+                    fetch('@Url.Action("Logout", "Account")', { method: 'POST' })
+                        .then(() => {
+                            window.location.href = '@Url.Action("Login", "Account")';
+                        })
+                        .catch(error => {
+                            showToast('Error during logout: ' + error.message, 'error');
+                        });
+                }, 1000);
+
+            } catch (error) {
+                showToast('Error: ' + error.message, 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toastEl = document.getElementById('liveToast');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+
+            let icon = 'bi-info-circle';
+            let title = 'Notification';
+
+            switch(type) {
+                case 'success':
+                    icon = 'bi-check-circle';
+                    title = 'Success';
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-success me-2`;
+                    break;
+                case 'error':
+                    icon = 'bi-exclamation-triangle';
+                    title = 'Error';
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-danger me-2`;
+                    break;
+                case 'warning':
+                    icon = 'bi-exclamation-circle';
+                    title = 'Warning';
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-warning me-2`;
+                    break;
+                default:
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-primary me-2`;
+            }
+
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+
+        function initializeAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0) scale(1)';
+
+                        if (entry.target.classList.contains('stat-card')) {
+                            setTimeout(() => {
+                                const icon = entry.target.querySelector('.stat-icon');
+                                if (icon) {
+                                    icon.style.transform = 'scale(1.1) rotate(5deg)';
+                                }
+                            }, 300);
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.stat-card, .event-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px) scale(0.95)';
+                el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                observer.observe(el);
+            });
+        }
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

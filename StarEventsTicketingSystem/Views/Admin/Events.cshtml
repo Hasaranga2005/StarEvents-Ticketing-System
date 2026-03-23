@@ -1,0 +1,174 @@
+﻿@model IEnumerable<StarEventsTicketingSystem.Models.Event>
+@{
+    ViewData["Title"] = "Manage Events";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="@(Url.Content("~/css/manageEvents.css"))" />
+}
+
+<section class="page-header">
+    <h2>🎫 Manage Events</h2>
+    <p class="text-muted">View, edit, and manage all active and past events</p>
+</section>
+
+<div class="toolbar">
+    <div class="search-bar">
+        <input type="text" id="searchEvent" placeholder="Search by title, location, or category..." />
+        <button id="btnSearch"><i class="bi bi-search"></i></button>
+    </div>
+    <div class="toolbar-actions">
+        <button id="btnAddEvent" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add New Event
+        </button>
+        <button id="btnExportCSV" class="btn btn-outline">
+            <i class="bi bi-file-earmark-arrow-down"></i> Export CSV
+        </button>
+    </div>
+</div>
+
+<div class="filters-grid">
+    <div>
+        <label>Category</label>
+        <select id="filterCategory">
+            <option value="">All Categories</option>
+            <option value="Music">Music</option>
+            <option value="Sports">Sports</option>
+            <option value="Theatre">Theatre</option>
+            <option value="Comedy">Comedy</option>
+        </select>
+    </div>
+    <div>
+        <label>Date Range</label>
+        <input type="date" id="filterFrom" /> - <input type="date" id="filterTo" />
+    </div>
+    <div>
+        <label>Status</label>
+        <select id="filterStatus">
+            <option value="">All</option>
+            <option value="Active">Active</option>
+            <option value="Sold Out">Sold Out</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </div>
+    <div>
+        <button id="btnApplyFilters" class="btn btn-secondary">
+            <i class="bi bi-funnel"></i> Apply Filters
+        </button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h4><i class="bi bi-calendar-event"></i> Events List</h4>
+        <small class="muted">Displaying all events in the system</small>
+    </div>
+    <div class="panel-body">
+        <div class="table-wrap">
+            <table class="admin-table" id="eventsTable" role="table">
+                <thead>
+                    <tr>
+                        <th>EventID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Tickets</th>
+                        <th>Revenue</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="eventsBody">
+                    @* Initial server render (optional). JS will re-render from backend. *@
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td>@e.EventId</td>
+                            <td>@e.Title</td>
+                            <td>@e.Category</td>
+                            <td>@e.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@e.Location</td>
+                            <td>@(e.TotalSeats - e.AvailableSeats)/@e.TotalSeats</td>
+                            <td>@e.TicketPrice.ToString("N0")</td>
+                            <td>@(e.AvailableSeats == 0 ? "Sold Out" : "Active")</td>
+                            <td>
+                                <button class="btn-sm btn-edit">Edit</button>
+                                <button class="btn-sm btn-delete">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<section class="analytics">
+    <h3>📊 Event Insights</h3>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <canvas id="ticketsChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="modalTitle">Add Event</h5>
+            <button class="btn-close" id="closeModal" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="eventForm">
+                <input type="hidden" id="eventId" />
+                <label>Title</label>
+                <input type="text" id="title" required />
+                <label>Description</label>
+                <textarea id="description" rows="3" required></textarea>
+                <label>Category</label>
+                <select id="category" required>
+                    <option value="">Select</option>
+                    <option>Music</option>
+                    <option>Sports</option>
+                    <option>Theatre</option>
+                    <option>Comedy</option>
+                </select>
+                <label>Date</label>
+                <input type="datetime-local" id="date" required />
+                <label>Location</label>
+                <input type="text" id="location" required />
+                <label>Ticket Price (LKR)</label>
+                <input type="number" id="ticketPrice" step="0.01" required />
+                <label>Total Seats</label>
+                <input type="number" id="totalSeats" required />
+                <button type="submit" class="btn btn-success w-full mt-3">Save Event</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content confirm">
+        <div class="modal-header danger">
+            <h5><i class="bi bi-exclamation-triangle-fill"></i> Confirm Delete</h5>
+            <button class="btn-close" id="closeDeleteModal" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="confirm-text">This event will be permanently deleted. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="confirmDelete" class="btn btn-danger">Delete</button>
+                <button id="cancelDelete" class="btn btn-outline">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="@(Url.Content("~/js/manageEvents.js"))"></script>
+}

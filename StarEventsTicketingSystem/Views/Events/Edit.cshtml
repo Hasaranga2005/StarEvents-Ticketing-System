@@ -1,0 +1,13 @@
+﻿@model StarEventsTicketingSystem.Models.Event
+<h1>Edit Event</h1>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="EventId" />
+    <input asp-for="Title" />
+    <textarea asp-for="Description"></textarea>
+    <input asp-for="Category" />
+    <input asp-for="Date" type="date" />
+    <input asp-for="Location" />
+    <input asp-for="TicketPrice" />
+    <input asp-for="TotalSeats" />
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+</form>

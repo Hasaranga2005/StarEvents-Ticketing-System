@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+appsettings.json
+wwwroot/lib/
+*.user
+*.suo
+packages/

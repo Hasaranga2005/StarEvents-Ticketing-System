@@ -1,0 +1,39 @@
+﻿@model IEnumerable<StarEventsTicketingSystem.Models.Event>
+@{
+    ViewData["Title"] = "Events";
+}
+
+<h1>Upcoming Events</h1>
+
+<form method="get">
+    <input type="text" name="search" placeholder="Search by name, category, or location" />
+    <button type="submit">Search</button>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Price</th>
+            <th>Seats Available</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ev in Model)
+        {
+            <tr>
+                <td>@ev.Title</td>
+                <td>@ev.Category</td>
+                <td>@ev.Date.ToString("dd/MM/yyyy")</td>
+                <td>@ev.Location</td>
+                <td>@ev.TicketPrice</td>
+                <td>@ev.AvailableSeats</td>
+                <td><a class="btn btn-success" href="/Tickets/Book?eventId=@ev.EventId">Book</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

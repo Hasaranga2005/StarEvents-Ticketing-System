@@ -1,0 +1,1249 @@
+﻿@{
+    ViewData["Title"] = "My Bookings";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Active"] = "MyBookings";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --booking-purple: #6366f1;
+            --booking-purple-dark: #4f46e5;
+            --booking-purple-light: #8b5cf6;
+            --booking-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --booking-glow: 0 0 50px rgba(99, 102, 241, 0.3);
+        }
+
+        .bookings-hero {
+            background: var(--booking-gradient);
+            color: white;
+            padding: 4rem 0 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .bookings-hero::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" fill="rgba(255,255,255,0.1)"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25"/></svg>') no-repeat bottom;
+                background-size: cover;
+            }
+
+        .bookings-hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .booking-stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .booking-stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .booking-stat-card:hover {
+                transform: translateY(-5px);
+                background: rgba(255, 255, 255, 0.15);
+            }
+
+            .booking-stat-card i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                opacity: 0.9;
+            }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .bookings-dashboard {
+            background: white;
+            border-radius: 2rem;
+            margin-top: -3rem;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .bookings-controls {
+            padding: 2rem 2rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .booking-filters-advanced {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .booking-filter-tab {
+            padding: 1rem 2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+            .booking-filter-tab:hover {
+                border-color: var(--booking-purple);
+                color: var(--booking-purple);
+                transform: translateY(-2px);
+            }
+
+            .booking-filter-tab.active {
+                background: var(--booking-gradient);
+                border-color: var(--booking-purple);
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            }
+
+        .booking-search-advanced {
+            background: #f8fafc;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .premium-booking-card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            margin-bottom: 2rem;
+            border: 1px solid #f1f5f9;
+        }
+
+            .premium-booking-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: var(--booking-gradient);
+                z-index: 2;
+            }
+
+            .premium-booking-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+            }
+
+        .booking-card-header {
+            padding: 2rem 2rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: between;
+            align-items: start;
+        }
+
+        .booking-main-info {
+            flex: 1;
+        }
+
+        .booking-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .booking-meta {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .booking-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .booking-meta-item i {
+                color: var(--booking-purple);
+                width: 16px;
+            }
+
+        .booking-status-badge {
+            padding: 0.5rem 1.25rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-confirmed {
+            background: linear-gradient(45deg, #10b981, #059669);
+            color: white;
+        }
+
+        .status-pending {
+            background: linear-gradient(45deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .status-cancelled {
+            background: #64748b;
+            color: white;
+        }
+
+        .status-refunded {
+            background: linear-gradient(45deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .booking-card-body {
+            padding: 1.5rem 2rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .booking-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .detail-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .booking-qr-section {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 1rem;
+        }
+
+        .qr-code {
+            width: 100px;
+            height: 100px;
+            background: #e2e8f0;
+            border-radius: 0.75rem;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #64748b;
+        }
+
+        .booking-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .booking-action-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            background: white;
+            color: #64748b;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+            .booking-action-btn:hover {
+                border-color: var(--booking-purple);
+                color: var(--booking-purple);
+                transform: translateY(-2px);
+            }
+
+            .booking-action-btn.primary {
+                background: var(--booking-gradient);
+                border-color: var(--booking-purple);
+                color: white;
+            }
+
+                .booking-action-btn.primary:hover {
+                    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+                }
+
+            .booking-action-btn.danger {
+                border-color: #ef4444;
+                color: #ef4444;
+            }
+
+                .booking-action-btn.danger:hover {
+                    background: #ef4444;
+                    color: white;
+                }
+
+        .booking-card-footer {
+            padding: 1.5rem 2rem;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-id {
+            color: #64748b;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .booking-timeline {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .bookings-timeline {
+            padding: 2rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem 0;
+            position: relative;
+        }
+
+            .timeline-item::before {
+                content: '';
+                position: absolute;
+                left: 2.5rem;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                background: #e2e8f0;
+            }
+
+            .timeline-item:last-child::before {
+                display: none;
+            }
+
+        .timeline-marker {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: var(--booking-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            position: relative;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .bookings-calendar {
+            padding: 2rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e2e8f0;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .calendar-day-header {
+            background: var(--booking-gradient);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .calendar-day {
+            background: white;
+            padding: 1rem;
+            min-height: 120px;
+            border: 1px solid #e2e8f0;
+        }
+
+            .calendar-day.has-events {
+                background: #f0f9ff;
+            }
+
+        .calendar-event {
+            background: var(--booking-purple);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.25rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .bookings-analytics {
+            padding: 2rem;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .spending-chart {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .category-breakdown {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .bookings-loading {
+            padding: 2rem;
+        }
+
+        .booking-card-skeleton {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .skeleton-header {
+            display: flex;
+            justify-content: between;
+            margin-bottom: 2rem;
+        }
+
+        .skeleton-line {
+            height: 1rem;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+            .skeleton-line.short {
+                width: 40%;
+            }
+
+            .skeleton-line.medium {
+                width: 60%;
+            }
+
+        .skeleton-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .bookings-empty {
+            text-align: center;
+            padding: 6rem 2rem;
+        }
+
+            .bookings-empty i {
+                font-size: 6rem;
+                background: var(--booking-gradient);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                margin-bottom: 2rem;
+            }
+
+            .bookings-empty h3 {
+                font-size: 2rem;
+                font-weight: 800;
+                margin-bottom: 1rem;
+                color: #1e293b;
+            }
+
+        @@media (max-width: 1024px) {
+            .booking-card-body {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .booking-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .booking-card-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .booking-details {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-filters-advanced {
+                flex-direction: column;
+            }
+
+            .booking-filter-tab {
+                justify-content: center;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+
+        @@keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .slide-in-booking {
+            animation: slideInBooking 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @@keyframes slideInBooking {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .booking-modal-premium {
+            background: white;
+            border-radius: 2rem;
+            padding: 3rem;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            border: 1px solid #f1f5f9;
+        }
+
+        .modal-header-premium {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .modal-title-premium {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--booking-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+}
+
+<section class="bookings-hero">
+    <div class="container">
+        <div class="bookings-hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">My Bookings</h1>
+                    <p class="lead fs-4 mb-4">Manage your event tickets, view upcoming experiences, and access your booking history.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button class="btn btn-light btn-lg me-2" onclick="downloadAllTickets()">
+                        <i class="bi bi-download me-2"></i>Export All
+                    </button>
+                    <button class="btn btn-outline-light btn-lg" onclick="showCalendarView()">
+                        <i class="bi bi-calendar-week me-2"></i>Calendar
+                    </button>
+                </div>
+            </div>
+
+            <div class="booking-stats-cards">
+                <div class="booking-stat-card">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <div class="stat-number" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="booking-stat-card">
+                    <i class="bi bi-calendar-check"></i>
+                    <div class="stat-number" id="upcomingBookings">0</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="booking-stat-card">
+                    <i class="bi bi-currency-dollar"></i>
+                    <div class="stat-number" id="totalSpent">$0</div>
+                    <div class="stat-label">Total Spent</div>
+                </div>
+                <div class="booking-stat-card">
+                    <i class="bi bi-star"></i>
+                    <div class="stat-number" id="pointsEarned">0</div>
+                    <div class="stat-label">Points Earned</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="bookings-dashboard">
+        <div class="bookings-controls">
+            <div class="controls-header">
+                <h2 class="fw-bold mb-0">Booking Management</h2>
+                <div class="view-controls">
+                    <select class="form-select" id="viewSelect" style="width: auto;">
+                        <option value="cards">Card View</option>
+                        <option value="timeline">Timeline</option>
+                        <option value="calendar">Calendar</option>
+                        <option value="analytics">Analytics</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="booking-filters-advanced">
+                <div class="booking-filter-tab active" data-status="all">
+                    <i class="bi bi-grid-3x3"></i>All Bookings
+                </div>
+                <div class="booking-filter-tab" data-status="upcoming">
+                    <i class="bi bi-calendar-event"></i>Upcoming
+                </div>
+                <div class="booking-filter-tab" data-status="confirmed">
+                    <i class="bi bi-check-circle"></i>Confirmed
+                </div>
+                <div class="booking-filter-tab" data-status="pending">
+                    <i class="bi bi-clock"></i>Pending
+                </div>
+                <div class="booking-filter-tab" data-status="cancelled">
+                    <i class="bi bi-x-circle"></i>Cancelled
+                </div>
+                <div class="booking-filter-tab" data-status="past">
+                    <i class="bi bi-archive"></i>Past Events
+                </div>
+            </div>
+
+            <div class="booking-search-advanced">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" placeholder="Search bookings..." id="bookingSearch">
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <select class="form-select" id="sortBookings">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="price-desc">Highest Price</option>
+                            <option value="price-asc">Lowest Price</option>
+                            <option value="event">Event Name</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-3">
+                        <input type="date" class="form-control" id="dateFilter" placeholder="Filter by date">
+                    </div>
+                    <div class="col-lg-2">
+                        <button class="btn btn-primary w-100" onclick="applyBookingFilters()">
+                            <i class="bi bi-funnel me-2"></i>Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bookings-content" id="cardsView">
+            <div class="bookings-list" id="bookingsList">
+            </div>
+
+            <div class="bookings-loading" id="bookingsLoading">
+                <div class="booking-card-skeleton">
+                    <div class="skeleton-header">
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line" style="width: 100px;"></div>
+                    </div>
+                    <div class="skeleton-grid">
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line" style="width: 80%;"></div>
+                </div>
+                <div class="booking-card-skeleton">
+                    <div class="skeleton-header">
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line" style="width: 100px;"></div>
+                    </div>
+                    <div class="skeleton-grid">
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line" style="width: 80%;"></div>
+                </div>
+            </div>
+
+            <div class="bookings-empty d-none" id="bookingsEmpty">
+                <i class="bi bi-ticket-perforated"></i>
+                <h3 class="mb-3">No bookings found</h3>
+                <p class="text-muted mb-4 fs-5">Start exploring amazing events to make your first booking!</p>
+                <a href="@Url.Action("SearchEvents", "Customer")" class="btn btn-primary btn-lg">
+                    <i class="bi bi-search me-2"></i>Discover Events
+                </a>
+            </div>
+
+            <div class="pagination-premium justify-content-center mt-4" id="bookingsPagination">
+            </div>
+        </div>
+
+        <div class="bookings-timeline d-none" id="timelineView">
+        </div>
+
+        <div class="bookings-calendar d-none" id="calendarView">
+        </div>
+
+        <div class="bookings-analytics d-none" id="analyticsView">
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bookingDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content booking-modal-premium">
+            <div class="modal-header-premium">
+                <h3 class="modal-title-premium">Booking Details</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="bookingDetailsContent">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cancelBookingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content booking-modal-premium">
+            <div class="modal-header-premium">
+                <h3 class="modal-title-premium">Cancel Booking</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this booking? This action cannot be undone.</p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Cancellation policy may apply. Please check the event terms.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                <button type="button" class="btn btn-danger" onclick="confirmCancelBooking()">Cancel Booking</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        class SimpleBookingsManager {
+            constructor() {
+                this.currentPage = 1;
+                this.totalPages = 1;
+                this.filters = {
+                    status: 'all',
+                    search: '',
+                    sortBy: 'date-desc'
+                };
+                this.init();
+            }
+
+            init() {
+                console.log("🚀 Initializing SimpleBookingsManager");
+                this.initializeEventListeners();
+                this.loadBookings();
+            }
+
+            initializeEventListeners() {
+                document.querySelectorAll('.booking-filter-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        const clickedTab = e.target.closest('.booking-filter-tab');
+                        this.handleFilterTab(clickedTab);
+                    });
+                });
+
+                document.getElementById('bookingSearch').addEventListener('input',
+                    this.debounce(this.handleSearch.bind(this), 500));
+
+                document.getElementById('sortBookings').addEventListener('change',
+                    (e) => {
+                        this.filters.sortBy = e.target.value;
+                        this.loadBookings();
+                    });
+
+                document.querySelector('[onclick="applyBookingFilters()"]')?.addEventListener('click',
+                    () => this.loadBookings());
+            }
+
+            async loadBookings() {
+                console.log("📡 Loading bookings...");
+                this.showLoadingState();
+
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        status: this.filters.status,
+                        search: this.filters.search,
+                        sortBy: this.filters.sortBy
+                    });
+
+                    const response = await fetch(`@Url.Action("GetMyBookings", "Customer")?${params}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        console.log(`✅ Loaded ${data.data.length} bookings`);
+                        this.displayBookings(data.data);
+                        this.updateStats(data.statistics);
+                        this.updatePagination(data.totalPages, data.currentPage);
+                        this.updateResultsCount(data.totalCount);
+                    } else {
+                        throw new Error(data.error || 'Failed to load bookings');
+                    }
+                } catch (error) {
+                    console.error('❌ Error loading bookings:', error);
+                    this.showErrorState('Failed to load bookings. Please try again.');
+                } finally {
+                    this.hideLoadingState();
+                }
+            }
+
+            displayBookings(bookings) {
+                const container = document.getElementById('bookingsList');
+                const emptyState = document.getElementById('bookingsEmpty');
+                const loading = document.getElementById('bookingsLoading');
+
+                if (loading) loading.classList.add('d-none');
+                if (!bookings || bookings.length === 0) {
+                    container.innerHTML = '';
+                    emptyState?.classList.remove('d-none');
+                    return;
+                }
+
+                emptyState?.classList.add('d-none');
+
+                let bookingsHTML = '';
+                bookings.forEach((booking, index) => {
+                    bookingsHTML += this.createBookingCardHTML(booking);
+                });
+
+                container.innerHTML = bookingsHTML;
+            }
+
+            createBookingCardHTML(booking) {
+                const bookingDate = new Date(booking.bookedAt).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                const eventDate = new Date(booking.eventDate).toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const statusClass = this.getStatusClass(booking.status);
+                const isUpcoming = new Date(booking.eventDate) > new Date();
+                const canCancel = isUpcoming && booking.status === 'Confirmed';
+
+                return `
+                    <div class="premium-booking-card slide-in-booking" data-booking-id="${booking.id}">
+                        <div class="booking-card-header">
+                            <div class="booking-main-info">
+                                <h3 class="booking-title">${booking.eventName}</h3>
+                                <div class="booking-meta">
+                                    <div class="booking-meta-item">
+                                        <i class="bi bi-calendar"></i>
+                                        <span>Booked on ${bookingDate}</span>
+                                    </div>
+                                    <div class="booking-meta-item">
+                                        <i class="bi bi-geo-alt"></i>
+                                        <span>${booking.location}</span>
+                                    </div>
+                                    <div class="booking-meta-item">
+                                        <i class="bi bi-people"></i>
+                                        <span>${booking.tickets} ticket(s)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="booking-status-badge ${statusClass}">
+                                ${booking.status}
+                            </div>
+                        </div>
+                        <div class="booking-card-body">
+                            <div class="booking-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">Event Date</span>
+                                    <span class="detail-value">${eventDate}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Total Amount</span>
+                                    <span class="detail-value text-success">$${booking.amount.toFixed(2)}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Ticket Price</span>
+                                    <span class="detail-value">$${(booking.amount / booking.tickets).toFixed(2)} each</span>
+                                </div>
+                            </div>
+                            <div class="booking-qr-section">
+                                <div class="qr-code">
+                                    <i class="bi bi-qr-code-scan"></i>
+                                </div>
+                                <small class="text-muted">Booking ID: ${booking.id}</small>
+                            </div>
+                            <div class="booking-actions">
+                                <button class="booking-action-btn primary" onclick="simpleBookings.viewBooking(${booking.id})">
+                                    <i class="bi bi-eye me-2"></i>View Details
+                                </button>
+                                <button class="booking-action-btn" onclick="simpleBookings.downloadTicket(${booking.id})">
+                                    <i class="bi bi-download me-2"></i>Download
+                                </button>
+                                ${canCancel ? `
+                                    <button class="booking-action-btn danger" onclick="simpleBookings.cancelBooking(${booking.id})">
+                                        <i class="bi bi-x-circle me-2"></i>Cancel
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="booking-card-footer">
+                            <span class="booking-id">Booking #${booking.id}</span>
+                            <div class="booking-timeline">
+                                <i class="bi bi-clock"></i>
+                                <span>${isUpcoming ? 'Upcoming' : 'Past'} Event</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getStatusClass(status) {
+                const statusMap = {
+                    'Confirmed': 'status-confirmed',
+                    'Pending': 'status-pending',
+                    'Cancelled': 'status-cancelled',
+                    'Refunded': 'status-refunded'
+                };
+                return statusMap[status] || 'status-pending';
+            }
+
+            updateStats(stats) {
+                if (!stats) return;
+
+                document.getElementById('totalBookings').textContent = stats.totalBookings || 0;
+                document.getElementById('upcomingBookings').textContent = stats.upcomingBookings || 0;
+                document.getElementById('totalSpent').textContent = `$${stats.totalSpent || 0}`;
+                document.getElementById('pointsEarned').textContent = stats.pointsEarned || 0;
+
+                // Update hero welcome message if available
+                const userNameHero = document.getElementById('userNameHero');
+                if (userNameHero && stats.userName) {
+                    userNameHero.textContent = stats.userName;
+                }
+            }
+
+            async cancelBooking(bookingId) {
+                if (!confirm('Are you sure you want to cancel this booking?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch('@Url.Action("CancelBooking", "Customer")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ bookingId: bookingId })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert('Booking cancelled successfully!');
+                        this.loadBookings(); // Refresh the list
+                    } else {
+                        alert('Failed to cancel booking: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('Error cancelling booking: ' + error.message);
+                }
+            }
+
+                    async viewBooking(bookingId) {
+            try {
+                const response = await fetch(`@Url.Action("GetBookingDetails", "Customer")?bookingId=${bookingId}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    alert(result.message || 'Failed to load booking details');
+                    return;
+                }
+
+                const b = result.data;
+
+                document.getElementById('bookingDetailsContent').innerHTML = `
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h5>${b.eventName}</h5>
+                            <p class="text-muted">${b.location}</p>
+                            <p><strong>Event Date:</strong> ${new Date(b.eventDate).toLocaleString()}</p>
+                            <p><strong>Status:</strong> ${b.status}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Booking ID:</strong> ${b.id}</p>
+                            <p><strong>Tickets:</strong> ${b.tickets}</p>
+                            <p><strong>Total Amount:</strong> $${b.amount}</p>
+                            <p><strong>Booked On:</strong> ${new Date(b.bookedAt).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <button class="btn btn-primary" onclick="simpleBookings.downloadTicket(${b.id})">
+                        <i class="bi bi-download me-2"></i>Download Ticket
+                    </button>
+                `;
+
+                new bootstrap.Modal(document.getElementById('bookingDetailsModal')).show();
+
+            } catch (err) {
+                console.error(err);
+                alert('Error loading booking details');
+            }
+        }
+
+
+                   downloadTicket(bookingId) {
+            window.location.href = `@Url.Action("DownloadTicket", "Customer")?bookingId=${bookingId}`;
+        }
+
+
+            handleFilterTab(tab) {
+                // Update active state
+                document.querySelectorAll('.booking-filter-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                tab.classList.add('active');
+
+                this.filters.status = tab.dataset.status;
+                this.currentPage = 1;
+                this.loadBookings();
+            }
+
+            handleSearch(e) {
+                this.filters.search = e.target.value;
+                this.currentPage = 1;
+                this.loadBookings();
+            }
+
+            updatePagination(totalPages, currentPage) {
+                const container = document.getElementById('bookingsPagination');
+                this.totalPages = totalPages || 1;
+                this.currentPage = currentPage || 1;
+
+                if (this.totalPages <= 1) {
+                    container.innerHTML = '';
+                    return;
+                }
+
+                let paginationHTML = '';
+
+                // Previous button
+                paginationHTML += `
+                    <button class="page-btn-premium ${this.currentPage === 1 ? 'disabled' : ''}"
+                            onclick="simpleBookings.changePage(${this.currentPage - 1})"
+                            ${this.currentPage === 1 ? 'disabled' : ''}>
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                `;
+
+                // Page numbers
+                for (let i = 1; i <= this.totalPages; i++) {
+                    if (i === 1 || i === this.totalPages || (i >= this.currentPage - 1 && i <= this.currentPage + 1)) {
+                        paginationHTML += `
+                            <button class="page-btn-premium ${i === this.currentPage ? 'active' : ''}"
+                                    onclick="simpleBookings.changePage(${i})">
+                                ${i}
+                            </button>
+                        `;
+                    } else if (i === this.currentPage - 2 || i === this.currentPage + 2) {
+                        paginationHTML += `<span class="page-btn-premium disabled">...</span>`;
+                    }
+                }
+
+                // Next button
+                paginationHTML += `
+                    <button class="page-btn-premium ${this.currentPage === this.totalPages ? 'disabled' : ''}"
+                            onclick="simpleBookings.changePage(${this.currentPage + 1})"
+                            ${this.currentPage === this.totalPages ? 'disabled' : ''}>
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                `;
+
+                container.innerHTML = paginationHTML;
+            }
+
+            changePage(page) {
+                if (page < 1 || page > this.totalPages) return;
+                this.currentPage = page;
+                this.loadBookings();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            updateResultsCount(count) {
+            }
+
+            showLoadingState() {
+                const loading = document.getElementById('bookingsLoading');
+                const list = document.getElementById('bookingsList');
+                const empty = document.getElementById('bookingsEmpty');
+
+                if (loading) loading.classList.remove('d-none');
+                if (list) list.classList.add('d-none');
+                if (empty) empty.classList.add('d-none');
+            }
+
+            hideLoadingState() {
+                const loading = document.getElementById('bookingsLoading');
+                const list = document.getElementById('bookingsList');
+
+                if (loading) loading.classList.add('d-none');
+                if (list) list.classList.remove('d-none');
+            }
+
+            showErrorState(message) {
+                console.error('Error:', message);
+                alert(message); // Simple alert for now
+            }
+
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+        }
+
+        // Initialize
+        const simpleBookings = new SimpleBookingsManager();
+        window.simpleBookings = simpleBookings;
+
+        // Global functions
+        function applyBookingFilters() {
+            simpleBookings.loadBookings();
+        }
+
+        function downloadAllTickets() {
+            alert('This would download all tickets as a ZIP file.');
+        }
+
+        function showCalendarView() {
+            alert('Calendar view would be implemented here.');
+        }
+    </script>
+}

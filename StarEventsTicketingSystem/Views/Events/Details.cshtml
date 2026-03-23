@@ -1,0 +1,9 @@
+﻿@model StarEventsTicketingSystem.Models.Event
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+<p><strong>Category:</strong> @Model.Category</p>
+<p><strong>Date:</strong> @Model.Date.ToString("dd/MM/yyyy")</p>
+<p><strong>Location:</strong> @Model.Location</p>
+<p><strong>Price:</strong> @Model.TicketPrice</p>
+<p><strong>Seats Available:</strong> @Model.AvailableSeats</p>
+<a class="btn btn-primary" href="/Tickets/Book?eventId=@Model.EventId">Book Ticket</a>

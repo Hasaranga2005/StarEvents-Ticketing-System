@@ -1,0 +1,12 @@
+﻿@model StarEventsTicketingSystem.Models.Event
+<h1>Create Event</h1>
+<form asp-action="Create" method="post">
+    <input asp-for="Title" placeholder="Title" />
+    <textarea asp-for="Description" placeholder="Description"></textarea>
+    <input asp-for="Category" placeholder="Category" />
+    <input asp-for="Date" type="date" />
+    <input asp-for="Location" placeholder="Location" />
+    <input asp-for="TicketPrice" type="number" />
+    <input asp-for="TotalSeats" type="number" />
+    <button type="submit" class="btn btn-success">Create</button>
+</form>

@@ -1,0 +1,35 @@
+﻿@{
+    Layout = null; 
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Admin | StarEvents</title>
+    <link rel="stylesheet" href="@(Url.Content("~/css/adminDashboard.css"))" />
+    <link rel="stylesheet" href="@(Url.Content("~/css/adminShared.css"))" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+    <section class="admin-app">
+        @Html.Partial("_AdminSidebar")
+        <main class="main">
+            @Html.Partial("_AdminTopbar")
+
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+
+            <footer class="admin-footer">
+                <small>© @DateTime.Now.Year StarEvents Pvt Ltd — Admin Console</small>
+            </footer>
+        </main>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/adminShared.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,447 @@
+﻿/* Slide-up effect */
+.modal.active .modal-dialog {
+    transform: translateY(0);
+}
+
+/* Specific overrides for venue modals to ensure proper centering */
+#venueModal,
+#venueDeleteModal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: none !important;
+    z-index: 1000 !important;
+}
+
+ight: 100%; 
+}
+
+section.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.page-header h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.page-header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ===== TOOLBAR ===== */
+.venue-toolbar {
+    background: #e8ecff; /* soft lavender blue */
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
+    border: 1px solid #d3d7f3;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: 0 2px 10px rgba(108, 99, 255, 0.08);
+    margin-bottom: 1.25rem;
+    gap: 1rem;
+}
+
+
+.search-bar input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius) 0 0 var(--radius);
+    outline: none;
+    transition: border 0.2s ease;
+}
+
+    .search-bar input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.15);
+    }
+
+.search-bar button {
+    border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.venue-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background: var(--primary) !important;
+    color: #0059bb !important;
+    border: none !important;
+}
+
+    .btn-primary:hover {
+        background: var(--secondary) !important;
+        color: #8451f7 !important;
+        transform: translateY(-1px);
+    }
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: #fff;
+    }
+
+.btn-danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+/* ===== FORM ELEMENTS ===== */
+.form-control {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    background: #fff;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.1);
+        outline: none;
+    }
+
+select.form-control {
+    cursor: pointer;
+}
+
+/* ===== CHIP ===== */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    background: #eef2ff;
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-weight: 500;
+}
+
+    .chip.small {
+        font-size: 0.8rem;
+    }
+
+/* ===== BULK BAR ===== */
+.bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+}
+
+/* ===== PANEL ===== */
+.panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.panel-header {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+}
+
+    .panel-header h4 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+    }
+
+.panel-body {
+    padding: 18px;
+}
+
+/* ===== TABLE ===== */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+    .admin-table th,
+    .admin-table td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .admin-table th {
+        background: #f9fafc;
+        font-weight: 600;
+    }
+
+    .admin-table tr:hover {
+        background: #f8faff;
+        cursor: pointer;
+    }
+
+    .admin-table .muted {
+        color: var(--muted);
+    }
+
+    .admin-table .text-center {
+        text-align: center;
+    }
+
+/* ===== TABLE ACTION BUTTONS ===== */
+.table-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-sm {
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s ease;
+}
+
+    .btn-sm:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+.btn-edit i {
+    color: var(--primary);
+}
+
+.btn-delete i {
+    color: var(--danger);
+}
+
+/* ===== TABLE FOOTER ===== */
+.table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    color: var(--muted);
+}
+
+/* ===== ANALYTICS ===== */
+.analytics {
+    margin-top: 2rem;
+}
+
+    .analytics h3 {
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.chart-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+    .chart-card h5 {
+        margin-bottom: 10px;
+    }
+
+/* ===== MODAL FIXES ===== */
+.modal-backdrop-blur {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 900;
+}
+
+    /* When modal opens */
+    .modal-backdrop-blur.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+/* Base modal hidden - Override adminDashboard.css */
+.modal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    transform: none !important; /* Override any transform from adminDashboard.css */
+}
+
+
+    /* When modal is active */
+    .modal.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: all;
+    }
+
+/* Modal content */
+.modal-dialog {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    width: 500px;
+    max-width: 90vw;
+    max-height: 90vh;
+    transform: translateY(-20px);
+    transition: transform 0.3s ease;
+    margin: auto; /* Ensure centering */
+    position: relative; /* Ensure proper positioning */
+}
+
+/* Slide-up effect */
+.modal.active .modal-dialog {
+    transform: translateY(0);
+}
+
+/* Specific overrides for venue modals to ensure proper centering */
+#venueModal,
+#venueDeleteModal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: none !important;
+    z-index: 1000 !important;
+}
+
+/* Modal header/footer styling */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 14px 20px;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-actions, .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--text);
+}
+
+    .btn-close:hover {
+        color: var(--primary);
+    }
+
+
+/* ===== FORM ROW ===== */
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
+    .form-row > div {
+        flex: 1;
+    }
+
+/* ===== UTILITIES ===== */
+.text-muted, .muted {
+    color: var(--muted);
+}
+
+.small {
+    font-size: 0.85rem;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -1,0 +1,1128 @@
+﻿@{
+    ViewData["Title"] = "My Wishlist";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .wishlist-hero {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 5rem 0 3rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wishlist-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(255,255,255,0.05) 0%, transparent 50%);
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .wishlist-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            height: 100%;
+        }
+
+        .wishlist-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .wishlist-image {
+            height: 200px;
+            background: var(--gradient);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .wishlist-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+
+        .wishlist-action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: var(--dark);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .wishlist-action-btn:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .wishlist-action-btn.remove {
+            color: var(--danger);
+        }
+
+        .wishlist-action-btn.share {
+            color: var(--primary);
+        }
+
+        .wishlist-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .wishlist-badge.upcoming {
+            color: var(--success);
+        }
+
+        .wishlist-badge.soldout {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .wishlist-content {
+            padding: 1.5rem;
+        }
+
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .wishlist-stats {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .stat-item:hover .stat-value,
+        .stat-item:hover .stat-label {
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--dark);
+            font-size: 0.875rem;
+        }
+
+        .empty-wishlist {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .empty-wishlist-icon {
+            font-size: 4rem;
+            color: var(--primary-light);
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .recommendations-section {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .wishlist-filters {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .filter-tag {
+            background: #f3f4f6;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            color: var(--dark);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-tag:hover,
+        .filter-tag.active {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .sort-dropdown {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: var(--border-radius);
+            padding: 0.75rem 1rem;
+            color: var(--dark);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sort-dropdown:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .wishlist-share {
+            background: var(--gradient-dark);
+            color: white;
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-top: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wishlist-share::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: rotate 20s linear infinite;
+        }
+
+        .share-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .price-drop {
+            animation: priceDrop 1s ease-in-out;
+            color: var(--danger) !important;
+        }
+
+        @@keyframes priceDrop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-beat {
+            animation: heartBeat 0.8s ease-in-out;
+        }
+
+        @@keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 1000;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .skeleton-card {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: var(--border-radius);
+            height: 350px;
+        }
+
+        @@keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @@media (max-width: 768px) {
+            .wishlist-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wishlist-hero {
+                padding: 3rem 0 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .fab {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+    </style>
+}
+
+<div id="particles-js"></div>
+
+<section class="wishlist-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">My Wishlist ❤️</h1>
+                <p class="lead mb-4">Save your favorite events and never miss out on amazing experiences! You have <span class="fw-bold" id="totalWishlistItems">0</span> saved events.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <button class="btn btn-light btn-lg btn-glow" onclick="clearWishlist()">
+                        <i class="bi bi-trash me-2"></i>Clear All
+                    </button>
+                    <button class="btn btn-outline-light btn-lg" onclick="shareWishlist()">
+                        <i class="bi bi-share me-2"></i>Share List
+                    </button>
+                    <button class="btn btn-outline-light btn-lg" onclick="showPriceAlerts()">
+                        <i class="bi bi-bell me-2"></i>Price Alerts
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="bounce-in">
+                    <i class="bi bi-heart-pulse display-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="wishlist-stats slide-up">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h5 class="mb-3"><i class="bi bi-graph-up me-2"></i>Wishlist Insights</h5>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalEvents">0</div>
+                        <div class="stat-label">Total Saved</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="upcomingCount">0</div>
+                        <div class="stat-label">Upcoming</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="priceDrops">0</div>
+                        <div class="stat-label">Price Drops</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalValue">$0</div>
+                        <div class="stat-label">Total Value</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="progress-3d mb-2">
+                        <div class="progress-bar-3d" id="wishlistProgress" style="width: 0%"></div>
+                    </div>
+                    <small class="text-muted" id="wishlistGoal">0/10 events in wishlist</small>
+                    <p class="text-muted mt-2 small">Keep adding events to unlock exclusive rewards!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wishlist-filters slide-up" style="animation-delay: 0.1s">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div>
+                        <select class="sort-dropdown" id="sortWishlist">
+                            <option value="date_asc">Sort by: Date (Soonest)</option>
+                            <option value="date_desc">Date (Latest)</option>
+                            <option value="price_asc">Price (Low to High)</option>
+                            <option value="price_desc">Price (High to Low)</option>
+                            <option value="added_desc">Recently Added</option>
+                            <option value="popular">Most Popular</option>
+                        </select>
+                    </div>
+                    <div class="filter-tags">
+                        <button class="filter-tag active" onclick="filterWishlist('all')">All</button>
+                        <button class="filter-tag" onclick="filterWishlist('upcoming')">Upcoming</button>
+                        <button class="filter-tag" onclick="filterWishlist('price_drop')">Price Drop</button>
+                        <button class="filter-tag" onclick="filterWishlist('almost_full')">Almost Full</button>
+                        <button class="filter-tag" onclick="filterWishlist('sold_out')">Sold Out</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0" id="searchWishlist" placeholder="Search in wishlist...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingState" class="mb-4">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="skeleton-card"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="skeleton-card"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="emptyState" class="empty-wishlist d-none">
+        <div class="empty-wishlist-icon">
+            <i class="bi bi-heart"></i>
+        </div>
+        <h3 class="mb-3">Your wishlist is empty</h3>
+        <p class="text-muted mb-4">Start exploring amazing events and save your favorites!</p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="@Url.Action("SearchEvents", "EnhancedCustomer")" class="btn btn-primary btn-glow">
+                <i class="bi bi-search me-2"></i>Discover Events
+            </a>
+            <button class="btn btn-outline-primary" onclick="loadRecommendations()">
+                <i class="bi bi-lightning me-2"></i>See Recommendations
+            </button>
+        </div>
+    </div>
+
+    <div class="wishlist-grid" id="wishlistGrid">
+    </div>
+
+    <div class="recommendations-section" id="recommendationsSection">
+        <h4 class="mb-4"><i class="bi bi-lightning me-2"></i>You Might Also Like</h4>
+        <div class="row" id="recommendationsGrid">
+        </div>
+    </div>
+
+    <div class="wishlist-share">
+        <div class="share-content text-center">
+            <h4 class="mb-3 text-white">Share Your Wishlist</h4>
+            <p class="text-light mb-4">Let friends know which events you're excited about!</p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <button class="btn btn-light" onclick="shareViaEmail()">
+                    <i class="bi bi-envelope me-2"></i>Email
+                </button>
+                <button class="btn btn-light" onclick="shareViaLink()">
+                    <i class="bi bi-link me-2"></i>Copy Link
+                </button>
+                <button class="btn btn-light" onclick="generateWishlistQR()">
+                    <i class="bi bi-qr-code me-2"></i>QR Code
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button class="fab" onclick="scrollToTop()" id="fabBtn">
+    <i class="bi bi-arrow-up"></i>
+</button>
+
+<div class="modal fade" id="qrCodeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Wishlist QR Code</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="qrCodeContainer" class="mb-3"></div>
+                <p class="text-muted">Scan this QR code to view your wishlist</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="downloadQRCode()">
+                    <i class="bi bi-download me-2"></i>Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="priceAlertModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Price Alerts Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="enablePriceAlerts" checked>
+                    <label class="form-check-label" for="enablePriceAlerts">
+                        Enable price drop notifications
+                    </label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Alert me when price drops by:</label>
+                    <select class="form-select" id="priceDropThreshold">
+                        <option value="10">10% or more</option>
+                        <option value="20">20% or more</option>
+                        <option value="30">30% or more</option>
+                        <option value="50">50% or more</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Notification method:</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="emailAlerts" checked>
+                        <label class="form-check-label" for="emailAlerts">Email</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="pushAlerts" checked>
+                        <label class="form-check-label" for="pushAlerts">Push Notifications</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="savePriceAlertSettings()">
+                    <i class="bi bi-save me-2"></i>Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 60, density: { enable: true, value_area: 800 } },
+                color: { value: "#f59e0b" },
+                shape: { type: "heart" },
+                opacity: { value: 0.3, random: true },
+                size: { value: 4, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 120,
+                    color: "#f59e0b",
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 1.5,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" }
+                }
+            }
+        });
+
+        let wishlistData = [];
+        let currentFilter = 'all';
+        let currentSort = 'date_asc';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadWishlist();
+            initializeAnimations();
+            setupEventListeners();
+            checkForPriceDrops();
+        });
+
+        function initializeAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0) scale(1)';
+
+                        if (entry.target.classList.contains('wishlist-card')) {
+                            setTimeout(() => {
+                                entry.target.style.transform = 'translateY(-5px) scale(1.02)';
+                            }, 300);
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.wishlist-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px) scale(0.95)';
+                el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                observer.observe(el);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchWishlist').addEventListener('input', function(e) {
+                filterWishlistBySearch(e.target.value);
+            });
+
+            document.getElementById('sortWishlist').addEventListener('change', function(e) {
+                currentSort = e.target.value;
+                sortWishlist();
+            });
+
+            window.addEventListener('scroll', function() {
+                const fab = document.getElementById('fabBtn');
+                if (window.scrollY > 300) {
+                    fab.style.display = 'flex';
+                } else {
+                    fab.style.display = 'none';
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('searchWishlist').value = '';
+                    filterWishlistBySearch('');
+                }
+                if (e.ctrlKey && e.key === 'f') {
+                    e.preventDefault();
+                    document.getElementById('searchWishlist').focus();
+                }
+            });
+        }
+
+        
+
+        function renderWishlist() {
+            const wishlistGrid = document.getElementById('wishlistGrid');
+            wishlistGrid.innerHTML = '';
+
+            let filteredData = [...wishlistData];
+
+            filteredData = applyFilter(filteredData, currentFilter);
+
+            filteredData = applySort(filteredData, currentSort);
+
+            if (filteredData.length === 0) {
+                showNoResults();
+                return;
+            }
+
+            filteredData.forEach((event, index) => {
+                const eventCard = createWishlistCard(event, index);
+                wishlistGrid.appendChild(eventCard);
+            });
+
+            setTimeout(initializeAnimations, 100);
+        }
+
+        function createWishlistCard(event, index) {
+            const eventDate = new Date(event.date);
+            const now = new Date();
+            const isUpcoming = eventDate > now;
+            const isSoldOut = event.availableSeats === 0;
+            const isAlmostFull = event.availableSeats < 10 && event.availableSeats > 0;
+            const hasPriceDrop = Math.random() > 0.7; 
+
+            const col = document.createElement('div');
+            col.className = 'wishlist-item slide-up';
+            col.style.animationDelay = `${index * 0.1}s`;
+
+            col.innerHTML = `
+                <div class="wishlist-card">
+                    <div class="wishlist-image">
+                        <i class="bi bi-music-note-beamed"></i>
+                        <div class="wishlist-actions">
+                            <button class="wishlist-action-btn remove" onclick="removeFromWishlist(${event.id}, this)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <button class="wishlist-action-btn share" onclick="shareEvent(${event.id})">
+                                <i class="bi bi-share"></i>
+                            </button>
+                        </div>
+                        ${isUpcoming ? '<span class="wishlist-badge upcoming">Upcoming</span>' : ''}
+                        ${isSoldOut ? '<span class="wishlist-badge soldout">Sold Out</span>' : ''}
+                        ${isAlmostFull ? '<span class="wishlist-badge text-warning">Almost Full</span>' : ''}
+                        ${hasPriceDrop ? '<span class="wishlist-badge text-danger">Price Drop!</span>' : ''}
+                    </div>
+                    <div class="wishlist-content">
+                        <h6 class="fw-bold mb-2">${event.title}</h6>
+                        <div class="d-flex align-items-center text-muted small mb-2">
+                            <i class="bi bi-calendar me-1"></i>
+                            <span>${eventDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                        </div>
+                        <div class="d-flex align-items-center text-muted small mb-2">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            <span>${event.location}</span>
+                        </div>
+                        <div class="d-flex align-items-center text-muted small mb-3">
+                            <i class="bi bi-tag me-1"></i>
+                            <span>${event.category}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="price-tag ${hasPriceDrop ? 'price-drop' : ''}">$${event.ticketPrice}</div>
+                            ${hasPriceDrop ? '<span class="text-danger small"><s>$' + (event.ticketPrice * 1.2).toFixed(2) + '</s></span>' : ''}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">${event.availableSeats} seats left</span>
+                            <div class="d-flex gap-2">
+                                <a href="@Url.Action("EventDetails", "EnhancedCustomer")/${event.id}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i>View
+                                </a>
+                                <button class="btn btn-success btn-sm" onclick="bookNow(${event.id})">
+                                    <i class="bi bi-ticket-perforated me-1"></i>Book Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return col;
+        }
+
+        function applyFilter(data, filterType) {
+            switch(filterType) {
+                case 'upcoming':
+                    return data.filter(event => new Date(event.date) > new Date());
+                case 'price_drop':
+                    return data.filter(() => Math.random() > 0.5); 
+                case 'almost_full':
+                    return data.filter(event => event.availableSeats < 10 && event.availableSeats > 0);
+                case 'sold_out':
+                    return data.filter(event => event.availableSeats === 0);
+                default:
+                    return data;
+            }
+        }
+
+        function applySort(data, sortType) {
+            return [...data].sort((a, b) => {
+                switch(sortType) {
+                    case 'date_asc':
+                        return new Date(a.date) - new Date(b.date);
+                    case 'date_desc':
+                        return new Date(b.date) - new Date(a.date);
+                    case 'price_asc':
+                        return a.ticketPrice - b.ticketPrice;
+                    case 'price_desc':
+                        return b.ticketPrice - a.ticketPrice;
+                    case 'added_desc':
+                        return b.id - a.id; 
+                    case 'popular':
+                        return b.availableSeats - a.availableSeats; 
+                    default:
+                        return 0;
+                }
+            });
+        }
+
+        function filterWishlist(filterType) {
+            currentFilter = filterType;
+
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            renderWishlist();
+        }
+
+        function filterWishlistBySearch(searchTerm) {
+            const filtered = wishlistData.filter(event =>
+                event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                event.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                event.category.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const wishlistGrid = document.getElementById('wishlistGrid');
+            wishlistGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                showNoResults();
+                return;
+            }
+
+            filtered.forEach((event, index) => {
+                const eventCard = createWishlistCard(event, index);
+                wishlistGrid.appendChild(eventCard);
+            });
+        }
+
+        function sortWishlist() {
+            renderWishlist();
+        }
+
+        async function removeFromWishlist(eventId, button) {
+            if (!confirm('Remove this event from your wishlist?')) return;
+
+            try {
+                button.classList.add('heart-beat');
+
+                const response = await fetch('@Url.Action("RemoveFromWishlist", "EnhancedCustomer")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ eventId: eventId })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    wishlistData = wishlistData.filter(event => event.id !== eventId);
+
+                    updateWishlistStats();
+                    renderWishlist();
+
+                    showNotification('Removed from wishlist', 'success');
+                } else {
+                    showNotification(result.message, 'error');
+                }
+            } catch (error) {
+                showNotification('Error removing from wishlist', 'error');
+            }
+        }
+
+        async function clearWishlist() {
+            if (!confirm('Clear your entire wishlist? This action cannot be undone.')) return;
+
+            try {
+                wishlistData = [];
+                updateWishlistStats();
+                renderWishlist();
+
+                showNotification('Wishlist cleared successfully', 'success');
+            } catch (error) {
+                showNotification('Error clearing wishlist', 'error');
+            }
+        }
+
+        async function loadRecommendations() {
+            try {
+                const response = await fetch('@Url.Action("GetEvents", "EnhancedCustomer")?page=1&sortBy=popular');
+                const data = await response.json();
+
+                if (data.data && data.data.length > 0) {
+                    displayRecommendations(data.data.slice(0, 3));
+                }
+            } catch (error) {
+                console.error('Error loading recommendations:', error);
+            }
+        }
+
+        function displayRecommendations(events) {
+            const recommendationsGrid = document.getElementById('recommendationsGrid');
+            recommendationsGrid.innerHTML = '';
+
+            events.forEach((event, index) => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 mb-3';
+
+                col.innerHTML = `
+                    <div class="event-card p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="event-image rounded" style="width: 60px; height: 60px; background: var(--gradient-success);">
+                                    <i class="bi bi-star-fill text-white"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">${event.title}</h6>
+                                <p class="text-muted mb-1 small">${event.category}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-warning">Recommended</span>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="addToWishlist(${event.id})">
+                                        <i class="bi bi-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                recommendationsGrid.appendChild(col);
+            });
+        }
+
+        async function addToWishlist(eventId) {
+            try {
+                const response = await fetch('@Url.Action("AddToWishlist", "EnhancedCustomer")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ eventId: eventId })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Added to wishlist!', 'success');
+                    loadWishlist(); 
+                } else {
+                    showNotification(result.message, 'error');
+                }
+            } catch (error) {
+                showNotification('Error adding to wishlist', 'error');
+            }
+        }
+
+        function shareWishlist() {
+            const wishlistItems = wishlistData.map(event => `• ${event.title} - $${event.ticketPrice}`).join('\n');
+            const shareText = `Check out my StarEvents wishlist:\n\n${wishlistItems}\n\nView more at: ${window.location.origin}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My StarEvents Wishlist',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Wishlist copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        function shareEvent(eventId) {
+            const event = wishlistData.find(e => e.id === eventId);
+            if (!event) return;
+
+            const shareText = `Check out this amazing event: ${event.title} - $${event.ticketPrice}\n${window.location.origin}/EventDetails/${eventId}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: event.title,
+                    text: shareText,
+                    url: `${window.location.origin}/EventDetails/${eventId}`
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Event link copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        function generateWishlistQR() {
+            const qrCodeContainer = document.getElementById('qrCodeContainer');
+            const wishlistUrl = window.location.href;
+
+            // Generate QR code using external API
+            qrCodeContainer.innerHTML = `
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(wishlistUrl)}"
+                     alt="Wishlist QR Code" class="img-fluid">
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById('qrCodeModal'));
+            modal.show();
+        }
+
+        function downloadQRCode() {
+            const qrImg = document.querySelector('#qrCodeContainer img');
+            const link = document.createElement('a');
+            link.href = qrImg.src;
+            link.download = 'wishlist-qr-code.png';
+            link.click();
+        }
+
+        function showPriceAlerts() {
+            const modal = new bootstrap.Modal(document.getElementById('priceAlertModal'));
+            modal.show();
+        }
+
+        function savePriceAlertSettings() {
+            const enabled = document.getElementById('enablePriceAlerts').checked;
+            const threshold = document.getElementById('priceDropThreshold').value;
+
+            // Save settings 
+            localStorage.setItem('priceAlertsEnabled', enabled);
+            localStorage.setItem('priceDropThreshold', threshold);
+
+            showNotification('Price alert settings saved!', 'success');
+
+            const modal = bootstrap.Modal.getInstance(document.getElementById('priceAlertModal'));
+            modal.hide();
+        }
+
+        function checkForPriceDrops() {
+            setTimeout(() => {
+                const priceDropsCount = Math.floor(Math.random() * 3); 
+                document.getElementById('priceDrops').textContent = priceDropsCount;
+
+                if (priceDropsCount > 0) {
+                    showNotification(`${priceDropsCount} items in your wishlist have price drops!`, 'info');
+                }
+            }, 2000);
+        }
+
+        function bookNow(eventId) {
+            window.location.href = `@Url.Action("EventDetails", "EnhancedCustomer")/${eventId}`;
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingState').style.display = show ? 'block' : 'none';
+            document.getElementById('wishlistGrid').style.display = show ? 'none' : 'grid';
+        }
+
+        function showEmptyState() {
+            document.getElementById('emptyState').classList.remove('d-none');
+            document.getElementById('wishlistGrid').style.display = 'none';
+            document.getElementById('recommendationsSection').style.display = 'block';
+        }
+
+        function hideEmptyState() {
+            document.getElementById('emptyState').classList.add('d-none');
+            document.getElementById('wishlistGrid').style.display = 'grid';
+            document.getElementById('recommendationsSection').style.display = 'block';
+        }
+
+        function showNoResults() {
+            const wishlistGrid = document.getElementById('wishlistGrid');
+            wishlistGrid.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-search display-4 text-muted mb-3"></i>
+                    <h5 class="text-muted">No matching events found</h5>
+                    <p class="text-muted">Try adjusting your search or filters</p>
+                </div>
+            `;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255,255,255,0.2);
+            `;
+            notification.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2 fs-5"></i>
+                    <div>${message}</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(notification);
+
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => notification.style.transform = 'translateX(0)', 10);
+
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => notification.parentNode.removeChild(notification), 300);
+                }
+            }, 5000);
+        }
+
+        function shareViaEmail() {
+            const subject = 'My StarEvents Wishlist';
+            const body = `Check out my event wishlist:\n\n${wishlistData.map(e => `• ${e.title}`).join('\n')}\n\n${window.location.href}`;
+            window.open(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+        }
+
+        function shareViaLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showNotification('Wishlist link copied to clipboard!', 'success');
+            });
+        }
+
+        loadWishlist();
+    </script>
+}

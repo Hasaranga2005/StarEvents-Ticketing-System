@@ -1,0 +1,992 @@
+﻿@{
+    ViewData["Title"] = "My Events";
+    Layout = "~/Views/Shared/_OrganizerLayout.cshtml";
+}
+
+<style>
+    .events-tabs .nav-link {
+        border: none;
+        color: #64748b;
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+        .events-tabs .nav-link.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .events-tabs .nav-link:hover:not(.active) {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--organizer-primary);
+        }
+
+    .event-management-card {
+        background: white;
+        border-radius: var(--border-radius);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+        .event-management-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: var(--organizer-primary);
+        }
+
+    .event-status-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+    }
+
+    .event-modal .modal-content {
+        border-radius: 1rem;
+        border: none;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .event-modal .modal-header {
+        background: var(--gradient-primary);
+        color: white;
+        border-radius: 1rem 1rem 0 0;
+        padding: 1.5rem 2rem;
+        border: none;
+    }
+
+    .event-modal .modal-body {
+        padding: 2rem;
+    }
+
+    .action-buttons .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .event-stat-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+        .event-stat-card:hover {
+            border-color: var(--organizer-primary);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+        }
+
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+        border-radius: 0.5rem;
+    }
+
+    @@keyframes loading {
+        0% {
+            background-position: 200% 0;
+        }
+
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    .filter-section {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .quick-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .category-pill {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin: 0.25rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .category-pill:hover {
+            transform: scale(1.05);
+        }
+
+        .category-pill.active {
+            background: var(--gradient-primary);
+            color: white;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 fw-bold mb-1">My Events</h1>
+                    <p class="text-muted mb-0">Manage all your events in one place</p>
+                </div>
+                <button class="btn btn-success btn-lg btn-glow" onclick="showCreateEventModal()">
+                    <i class="bi bi-plus-circle me-2"></i>Create New Event
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="quick-stats-grid" id="eventsStats">
+                <div class="skeleton" style="height: 100px;"></div>
+                <div class="skeleton" style="height: 100px;"></div>
+                <div class="skeleton" style="height: 100px;"></div>
+                <div class="skeleton" style="height: 100px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="filter-section">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control border-start-0"
+                                   id="searchEvents"
+                                   placeholder="Search events..."
+                                   onkeyup="searchEvents()">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter" onchange="loadEvents()">
+                            <option value="all">All Status</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="active">Active (Available)</option>
+                            <option value="soldout">Sold Out</option>
+                            <option value="past">Past Events</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="categoryFilter" onchange="loadEvents()">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-3" id="categoryPills">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <ul class="nav nav-pills events-tabs mb-3" id="eventsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button">
+                        <i class="bi bi-grid me-1"></i>All Events
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+                        <i class="bi bi-calendar-check me-1"></i>Upcoming
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button">
+                        <i class="bi bi-clock-history me-1"></i>Past Events
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="soldout-tab" data-bs-toggle="tab" data-bs-target="#soldout" type="button">
+                        <i class="bi bi-ticket-perforated me-1"></i>Sold Out
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tab-content" id="eventsTabContent">
+        <div class="tab-pane fade show active" id="all" role="tabpanel">
+            <div class="row" id="allEventsList">
+                <div class="col-12">
+                    <div class="skeleton" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="upcoming" role="tabpanel">
+            <div class="row" id="upcomingEventsList">
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="past" role="tabpanel">
+            <div class="row" id="pastEventsList">
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="soldout" role="tabpanel">
+            <div class="row" id="soldoutEventsList">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade event-modal" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Create New Event</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm">
+                    <input type="hidden" id="eventId" value="0">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="eventTitle" class="form-label">Event Title *</label>
+                            <input type="text" class="form-control" id="eventTitle" required>
+                            <div class="invalid-feedback">Please enter event title</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="eventCategory" class="form-label">Category *</label>
+                            <select class="form-control" id="eventCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Music">Music</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Arts">Arts</option>
+                                <option value="Business">Business</option>
+                                <option value="Food & Drink">Food & Drink</option>
+                                <option value="Health & Wellness">Health & Wellness</option>
+                                <option value="Education">Education</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a category</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="eventDate" class="form-label">Date *</label>
+                            <input type="date" class="form-control" id="eventDate" required>
+                            <div class="invalid-feedback">Please select a date</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="eventTime" class="form-label">Time *</label>
+                            <input type="time" class="form-control" id="eventTime" required>
+                            <div class="invalid-feedback">Please select time</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="eventLocation" class="form-label">Location *</label>
+                            <input type="text" class="form-control" id="eventLocation" required>
+                            <div class="invalid-feedback">Please enter location</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="ticketPrice" class="form-label">Ticket Price ($) *</label>
+                            <input type="number" class="form-control" id="ticketPrice" min="0" step="0.01" required>
+                            <div class="invalid-feedback">Please enter valid price</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="totalSeats" class="form-label">Total Seats *</label>
+                            <input type="number" class="form-control" id="totalSeats" min="1" required>
+                            <div class="invalid-feedback">Please enter number of seats</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="eventDescription" class="form-label">Description *</label>
+                            <textarea class="form-control" id="eventDescription" rows="4" required></textarea>
+                            <div class="invalid-feedback">Please enter description</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success" id="saveEventBtn">
+                            <span id="saveBtnText">Create Event</span>
+                            <span class="spinner-border spinner-border-sm d-none" id="saveSpinner"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade event-modal" id="eventDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Event Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="eventDetailsContent">
+                    <div class="skeleton" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this event? This action cannot be undone.</p>
+                <p class="text-danger fw-bold" id="deleteEventName"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete Event</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentEventId = 0;
+        let allEvents = [];
+        let currentFilter = 'all';
+        let currentCategory = 'all';
+        let searchTerm = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEvents();
+            setupTabListeners();
+        });
+
+        function setupTabListeners() {
+            const tabEl = document.querySelector('#eventsTab button[data-bs-target="#all"]');
+            if (tabEl) {
+                tabEl.addEventListener('shown.bs.tab', function() {
+                    currentFilter = 'all';
+                    filterAndDisplayEvents();
+                });
+            }
+
+            document.querySelector('#eventsTab button[data-bs-target="#upcoming"]')
+                ?.addEventListener('shown.bs.tab', function() {
+                    currentFilter = 'upcoming';
+                    filterAndDisplayEvents();
+                });
+
+            document.querySelector('#eventsTab button[data-bs-target="#past"]')
+                ?.addEventListener('shown.bs.tab', function() {
+                    currentFilter = 'past';
+                    filterAndDisplayEvents();
+                });
+
+            document.querySelector('#eventsTab button[data-bs-target="#soldout"]')
+                ?.addEventListener('shown.bs.tab', function() {
+                    currentFilter = 'soldout';
+                    filterAndDisplayEvents();
+                });
+        }
+
+                async function loadEvents() {
+            try {
+                showLoading();
+
+                currentFilter = document.getElementById('statusFilter').value;
+                currentCategory = document.getElementById('categoryFilter').value;
+
+                const response = await fetch(`@Url.Action("GetOrganizerEvents", "Organizer")?status=${currentFilter}&category=${currentCategory}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    allEvents = result.data;
+                    updateStats(result.stats);
+                    updateCategories(result.categories);
+                    filterAndDisplayEvents();
+                } else {
+                    if (result.redirect) {
+                        window.location.href = '@Url.Action("Login", "Account")';
+                        return;
+                    }
+                    showError(result.error || 'Failed to load events');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateStats(stats) {
+            const statsContainer = document.getElementById('eventsStats');
+            if (!statsContainer) return;
+
+            statsContainer.innerHTML = `
+                <div class="event-stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-calendar-event text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="h2 mb-0">${stats.totalEvents}</h3>
+                            <p class="text-muted mb-0">Total Events</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="event-stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-clock text-success fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="h2 mb-0">${stats.upcomingEvents}</h3>
+                            <p class="text-muted mb-0">Upcoming</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="event-stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-cash-coin text-warning fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="h2 mb-0">$${stats.totalRevenue.toLocaleString()}</h3>
+                            <p class="text-muted mb-0">Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="event-stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-ticket-perforated text-info fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="h2 mb-0">${stats.totalTicketsSold}</h3>
+                            <p class="text-muted mb-0">Tickets Sold</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateCategories(categories) {
+            const categorySelect = document.getElementById('categoryFilter');
+            const categoryPills = document.getElementById('categoryPills');
+
+            if (categorySelect) {
+                let options = '<option value="all">All Categories</option>';
+                categories.forEach(cat => {
+                    options += `<option value="${cat}">${cat}</option>`;
+                });
+                categorySelect.innerHTML = options;
+            }
+
+            if (categoryPills && categories.length > 0) {
+                let pills = '<small class="text-muted me-2">Filter by:</small>';
+                pills += `<span class="category-pill ${currentCategory === 'all' ? 'active' : ''}"
+                             onclick="setCategoryFilter('all')">All</span>`;
+
+                categories.forEach(cat => {
+                    pills += `<span class="category-pill ${currentCategory === cat ? 'active' : ''}"
+                                 onclick="setCategoryFilter('${cat}')">${cat}</span>`;
+                });
+
+                categoryPills.innerHTML = pills;
+            }
+        }
+
+        function setCategoryFilter(category) {
+            currentCategory = category;
+            document.getElementById('categoryFilter').value = category;
+            loadEvents();
+        }
+
+        function filterAndDisplayEvents() {
+            let filteredEvents = [...allEvents];
+
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredEvents = filteredEvents.filter(event =>
+                    event.title.toLowerCase().includes(term) ||
+                    event.description.toLowerCase().includes(term) ||
+                    event.location.toLowerCase().includes(term) ||
+                    event.category.toLowerCase().includes(term)
+                );
+            }
+
+            if (currentFilter === 'upcoming') {
+                filteredEvents = filteredEvents.filter(e => e.status === 'Active');
+            } else if (currentFilter === 'past') {
+                filteredEvents = filteredEvents.filter(e => e.status === 'Past');
+            } else if (currentFilter === 'soldout') {
+                filteredEvents = filteredEvents.filter(e => e.status === 'Sold Out');
+            }
+
+            displayEvents('allEventsList', filteredEvents);
+            displayEvents('upcomingEventsList', allEvents.filter(e => e.status === 'Active'));
+            displayEvents('pastEventsList', allEvents.filter(e => e.status === 'Past'));
+            displayEvents('soldoutEventsList', allEvents.filter(e => e.status === 'Sold Out'));
+        }
+
+        function displayEvents(containerId, events) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            if (events.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+                            <h5 class="text-muted">No events found</h5>
+                            <p class="text-muted mb-3">${containerId === 'allEventsList' ? 'Create your first event to get started!' : 'No events in this category'}</p>
+                            ${containerId === 'allEventsList' ?
+                                `<button class="btn btn-primary btn-glow" onclick="showCreateEventModal()">
+                                    <i class="bi bi-plus-circle me-2"></i>Create Event
+                                </button>` : ''
+                            }
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            events.forEach(event => {
+                const statusColor = event.status === 'Active' ? 'success' :
+                                   event.status === 'Sold Out' ? 'danger' : 'secondary';
+
+                const date = new Date(event.date);
+                const formattedDate = date.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                html += `
+                    <div class="col-lg-6 mb-4">
+                        <div class="event-management-card h-100">
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">${event.title}</h5>
+                                        <span class="badge bg-${statusColor} event-status-badge">${event.status}</span>
+                                        ${event.daysLeft > 0 ?
+                                            `<span class="badge bg-info event-status-badge ms-2">${event.daysLeft} days left</span>` : ''}
+                                    </div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary border-0" type="button"
+                                                data-bs-toggle="dropdown">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="#" onclick="viewEventDetails(${event.eventId})">
+                                                <i class="bi bi-eye me-2"></i>View Details
+                                            </a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="editEvent(${event.eventId})">
+                                                <i class="bi bi-pencil me-2"></i>Edit Event
+                                            </a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item text-danger" href="#" onclick="showDeleteConfirm(${event.eventId}, '${event.title}')">
+                                                <i class="bi bi-trash me-2"></i>Delete
+                                            </a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <p class="text-muted mb-3 small">${event.description.substring(0, 100)}${event.description.length > 100 ? '...' : ''}</p>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-calendar text-primary me-2"></i>
+                                            <small class="text-muted">${formattedDate}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-geo-alt text-primary me-2"></i>
+                                            <small class="text-muted">${event.location}</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <span class="badge bg-light text-dark">${event.category}</span>
+                                        <span class="badge bg-light text-dark ms-2">$${event.ticketPrice} per ticket</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="h5 mb-0">$${event.revenue.toLocaleString()}</div>
+                                        <small class="text-muted">Revenue</small>
+                                    </div>
+                                </div>
+
+                                <div class="progress mb-2" style="height: 6px;">
+                                    <div class="progress-bar bg-success" style="width: ${event.occupancyRate}%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">${event.ticketsSold} / ${event.totalSeats} seats sold</small>
+                                    <small class="text-muted">${Math.round(event.occupancyRate)}% occupancy</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function searchEvents() {
+            searchTerm = document.getElementById('searchEvents').value;
+            filterAndDisplayEvents();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchEvents').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('categoryFilter').value = 'all';
+            searchTerm = '';
+            currentFilter = 'all';
+            currentCategory = 'all';
+            loadEvents();
+        }
+
+        function showCreateEventModal() {
+            currentEventId = 0;
+            document.getElementById('modalTitle').textContent = 'Create New Event';
+            document.getElementById('saveBtnText').textContent = 'Create Event';
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '0';
+
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('eventDate').value = tomorrow.toISOString().split('T')[0];
+
+            document.getElementById('eventTime').value = '18:00';
+
+            const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+            modal.show();
+        }
+
+        async function editEvent(eventId) {
+            try {
+                showLoading();
+
+                const response = await fetch(`@Url.Action("GetEventDetails", "Organizer")/${eventId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const event = result.data;
+                    currentEventId = eventId;
+
+                    document.getElementById('modalTitle').textContent = 'Edit Event';
+                    document.getElementById('saveBtnText').textContent = 'Update Event';
+                    document.getElementById('eventId').value = eventId;
+                    document.getElementById('eventTitle').value = event.title;
+                    document.getElementById('eventCategory').value = event.category;
+                    document.getElementById('eventDescription').value = event.description;
+                    document.getElementById('eventLocation').value = event.location;
+                    document.getElementById('ticketPrice').value = event.ticketPrice;
+                    document.getElementById('totalSeats').value = event.totalSeats;
+
+                    const date = new Date(event.date);
+                    document.getElementById('eventDate').value = date.toISOString().split('T')[0];
+                    document.getElementById('eventTime').value =
+                        date.getHours().toString().padStart(2, '0') + ':' +
+                        date.getMinutes().toString().padStart(2, '0');
+
+                    const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+                    modal.show();
+                } else {
+                    showError(result.error || 'Failed to load event details');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function viewEventDetails(eventId) {
+            try {
+                const response = await fetch(`@Url.Action("GetEventDetails", "Organizer")/${eventId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const event = result.data;
+                    const date = new Date(event.date);
+
+                    const detailsHtml = `
+                        <div class="row g-4">
+                            <div class="col-md-8">
+                                <h4 class="mb-3">${event.title}</h4>
+                                <p class="text-muted">${event.description}</p>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-6">
+                                        <div class="border rounded p-3">
+                                            <small class="text-muted d-block">Date & Time</small>
+                                            <strong>${date.toLocaleDateString('en-US', {
+                                                weekday: 'long',
+                                                year: 'numeric',
+                                                month: 'long',
+                                                day: 'numeric'
+                                            })}</strong><br>
+                                            <small>${date.toLocaleTimeString('en-US', {
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            })}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="border rounded p-3">
+                                            <small class="text-muted d-block">Location</small>
+                                            <strong>${event.location}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="border rounded p-3">
+                                            <small class="text-muted d-block">Category</small>
+                                            <strong>${event.category}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="border rounded p-3">
+                                            <small class="text-muted d-block">Ticket Price</small>
+                                            <strong>$${event.ticketPrice}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title mb-3">Event Stats</h6>
+
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <small>Seats Occupancy</small>
+                                                <small>${Math.round(event.occupancyRate)}%</small>
+                                            </div>
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-success" style="width: ${event.occupancyRate}%"></div>
+                                            </div>
+                                            <small class="text-muted">${event.ticketsSold} of ${event.totalSeats} seats</small>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Total Revenue</small>
+                                            <h4 class="text-success">$${event.revenue.toLocaleString()}</h4>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Available Seats</small>
+                                            <h4>${event.availableSeats}</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <h6 class="mb-3">Recent Bookings</h6>
+                                ${event.bookings && event.bookings.length > 0 ? `
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Customer</th>
+                                                    <th>Email</th>
+                                                    <th>Tickets</th>
+                                                    <th>Amount</th>
+                                                    <th>Booking Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${event.bookings.map(booking => `
+                                                    <tr>
+                                                        <td>${booking.customerName}</td>
+                                                        <td>${booking.email}</td>
+                                                        <td>${booking.numberOfTickets}</td>
+                                                        <td>$${booking.totalAmount}</td>
+                                                        <td>${booking.bookingDate}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ` : `
+                                    <div class="text-center py-3">
+                                        <i class="bi bi-cart-x text-muted fs-4"></i>
+                                        <p class="text-muted mb-0">No bookings yet</p>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('eventDetailsContent').innerHTML = detailsHtml;
+                    const modal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
+                    modal.show();
+                } else {
+                    showError(result.error || 'Failed to load event details');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        document.getElementById('eventForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!this.checkValidity()) {
+                e.stopPropagation();
+                this.classList.add('was-validated');
+                return;
+            }
+
+            try {
+                const saveBtn = document.getElementById('saveEventBtn');
+                const saveText = document.getElementById('saveBtnText');
+                const spinner = document.getElementById('saveSpinner');
+
+                saveBtn.disabled = true;
+                saveText.classList.add('d-none');
+                spinner.classList.remove('d-none');
+
+                const eventDate = new Date(document.getElementById('eventDate').value);
+                const [hours, minutes] = document.getElementById('eventTime').value.split(':');
+                eventDate.setHours(parseInt(hours), parseInt(minutes));
+
+                const eventData = {
+                    EventId: parseInt(document.getElementById('eventId').value),
+                    Title: document.getElementById('eventTitle').value,
+                    Description: document.getElementById('eventDescription').value,
+                    Category: document.getElementById('eventCategory').value,
+                    Date: eventDate.toISOString(),
+                    Location: document.getElementById('eventLocation').value,
+                    TicketPrice: parseFloat(document.getElementById('ticketPrice').value),
+                    TotalSeats: parseInt(document.getElementById('totalSeats').value)
+                };
+
+                const url = eventData.EventId > 0 ?
+                    `@Url.Action("UpdateEventAjax", "Organizer")/${eventData.EventId}` :
+                    '@Url.Action("CreateEventAjax", "Organizer")';
+
+                const method = eventData.EventId > 0 ? 'POST' : 'POST';
+
+                        const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+        const token = tokenElement ? tokenElement.value : '';
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify(eventData)
+        });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAdvancedNotification(result.message, 'success');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('eventModal'));
+                    modal.hide();
+                    loadEvents();
+                } else {
+                    showError(result.error || 'Failed to save event');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                const saveBtn = document.getElementById('saveEventBtn');
+                const saveText = document.getElementById('saveBtnText');
+                const spinner = document.getElementById('saveSpinner');
+
+                saveBtn.disabled = false;
+                saveText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+            }
+        });
+
+        function showDeleteConfirm(eventId, eventName) {
+            currentEventId = eventId;
+            document.getElementById('deleteEventName').textContent = eventName;
+            const modal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            modal.show();
+        }
+
+        async function confirmDelete() {
+            try {
+                const response = await fetch(`@Url.Action("DeleteEventAjax", "Organizer")/${currentEventId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAdvancedNotification(result.message, 'success');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+                    modal.hide();
+                    loadEvents();
+                } else {
+                    showError(result.error || 'Failed to delete event');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        function showLoading() {
+        }
+
+        function hideLoading() {
+        }
+
+        function showError(message) {
+            showAdvancedNotification(message, 'error');
+        }
+
+        function showAdvancedNotification(message, type = 'info') {
+            alert(message); 
+        }
+    </script>
+}

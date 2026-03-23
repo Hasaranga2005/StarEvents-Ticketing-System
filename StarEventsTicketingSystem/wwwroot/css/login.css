@@ -1,0 +1,238 @@
+﻿/* Full viewport layout */
+.login-section {
+    height: 100vh;
+    display: flex;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Container split into two halves */
+.login-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* Left image */
+.login-left {
+    flex: 1;
+    background: url('/images/pexels-ashish-rathod-463684358-30749346.jpg') no-repeat center center;
+    background-size: cover;
+}
+
+/* Right login form centered */
+.login-right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #ffffff;
+}
+
+/* Login Card (centered, advanced size) */
+.login-card {
+    width: 100%;
+    max-height:fit-content;
+    max-width: 500px;
+    padding: 50px 30px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+
+/* Logo */
+.login-logo {
+    width: 200px;
+    height: auto;
+}
+
+/ /* Logo spacing */
+.login-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0px; /* reduce this gap from previous 30px or so */
+}
+
+/* Or adjust the login-title margin */
+.login-title {
+    margin-top: 0; /* remove extra top margin */
+    margin-bottom: 10px; /* keep small spacing below */
+}
+
+.login-subtitle {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+/* Form Fields */
+.login-form .form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.login-form label {
+    display: block;
+    text-align: left;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #333;
+}
+
+.login-form input {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 1rem;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+}
+
+    .login-form input:focus {
+        border-color: #6c63ff;
+        box-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+    }
+
+.password-wrapper {
+    position: relative;
+}
+
+    .password-wrapper input {
+        width: 100%;
+        padding-right: 45px;
+        height: 45px;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .password-wrapper .toggle-password {
+        position: absolute;
+        right: 12px;
+        padding-top: 35px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #555;
+        font-size: 1.25rem;
+    }
+
+/* Login Button */
+.btn-gradient-login {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #6c63ff, #3f3fff);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-gradient-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
+    }
+
+/* Links */
+.login-links a {
+    color: #6c63ff;
+    text-decoration: none;
+}
+
+    .login-links a:hover {
+        text-decoration: underline;
+    }
+
+.register-link {
+    color: #6c63ff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    .register-link:hover {
+        text-decoration: underline;
+        color: #3f3fff;
+        transform: scale(1.05);
+    }
+
+/* Social Buttons */
+.btn-social {
+    width: 48%;
+    padding: 10px 0;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-google {
+    background: #ffffff;
+    color: #db4437;
+    border: 1px solid #db4437;
+}
+
+    .btn-google:hover {
+        background: #db4437;
+        color: #fff;
+    }
+
+.btn-facebook {
+    background: #3b5998;
+    color: #fff;
+    border: 1px solid #3b5998;
+}
+
+    .btn-facebook:hover {
+        background: #2d4373;
+        color: #fff;
+    }
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+    .divider span {
+        flex: 1;
+        height: 1px;
+        background: #ccc;
+    }
+
+    .divider p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #999;
+    }
+
+/* Responsive */
+@media (max-width: 992px) {
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-left {
+        height: 40vh;
+    }
+
+    .login-right {
+        padding: 30px 20px;
+    }
+
+    .btn-social {
+        width: 100%;
+    }
+}

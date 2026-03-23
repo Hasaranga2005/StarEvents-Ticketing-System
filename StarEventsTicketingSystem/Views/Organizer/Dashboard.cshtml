@@ -1,0 +1,568 @@
+﻿@model List<Event>
+@{
+    ViewData["Title"] = "Organizer Dashboard";
+    Layout = "~/Views/Shared/_OrganizerLayout.cshtml";
+}
+
+<section class="dashboard-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 hero-content fade-in">
+                <h1 class="display-4 fw-bold mb-3">
+                    Welcome back, <span class="gradient-text">@ViewBag.Organizer?.CompanyName</span>! 👋
+                </h1>
+                <p class="lead mb-4 fs-5">
+                    Your events are creating amazing experiences! You have <strong class="text-warning">@ViewBag.UpcomingEvents upcoming events</strong>
+                    and earned <strong class="text-success">$@ViewBag.TotalRevenue in revenue</strong>.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="@Url.Action("CreateEvent")" class="btn btn-light btn-lg btn-glow">
+                        <i class="bi bi-plus-circle me-2"></i>Create New Event
+                    </a>
+                    <a href="@Url.Action("MyEvents")" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-calendar-event me-2"></i>View All Events
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="bounce-in">
+                    <i class="bi bi-megaphone display-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-md-3 col-6 slide-up" style="animation-delay: 0.1s">
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+                <h3 class="h1 fw-bold text-dark mb-2">@ViewBag.TotalEvents</h3>
+                <p class="text-muted mb-1">Total Events</p>
+                <div class="progress-3d mt-2">
+                    <div class="progress-bar-3d" id="upcomingProgressBar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 slide-up" style="animation-delay: 0.2s">
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <h3 class="h1 fw-bold text-dark mb-2">@ViewBag.TotalTicketsSold</h3>
+                <p class="text-muted mb-1">Tickets Sold</p>
+                <small class="text-success">📈 Great performance!</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 slide-up" style="animation-delay: 0.3s">
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <h3 class="h1 fw-bold text-dark mb-2">$@ViewBag.TotalRevenue</h3>
+                <p class="text-muted mb-1">Total Revenue</p>
+                <small class="text-warning">💰 Keep it up!</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 slide-up" style="animation-delay: 0.4s">
+            <div class="stat-card">
+                <div class="stat-icon info">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3 class="h1 fw-bold text-dark mb-2">@ViewBag.UpcomingEvents</h3>
+                <p class="text-muted mb-1">Upcoming Events</p>
+                <small class="text-info">🎯 @ViewBag.PastEvents past events</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+                            <span class="badge bg-primary">@ViewBag.UpcomingEvents events pending</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="quick-action text-center p-4 rounded-3 border hover-shadow">
+                                        <i class="bi bi-plus-circle display-5 text-primary mb-3"></i>
+                                        <h6>Create Event</h6>
+                                        <p class="text-muted small">Launch new experience</p>
+                                        <a href="@Url.Action("CreateEvent")" class="btn btn-sm btn-primary mt-2">Create</a>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="quick-action text-center p-4 rounded-3 border hover-shadow">
+                                        <i class="bi bi-graph-up display-5 text-success mb-3"></i>
+                                        <h6>View Reports</h6>
+                                        <p class="text-muted small">Analyze performance</p>
+                                        <button class="btn btn-sm btn-success mt-2" onclick="viewReports()">View</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="quick-action text-center p-4 rounded-3 border hover-shadow">
+                                        <i class="bi bi-people display-5 text-warning mb-3"></i>
+                                        <h6>Manage Events</h6>
+                                        <p class="text-muted small">All your events</p>
+                                        <a href="@Url.Action("MyEvents")" class="btn btn-sm btn-warning mt-2">Manage</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Upcoming Events</h5>
+                            <a href="@Url.Action("MyEvents")" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            @if (ViewBag.UpcomingEventList != null && ViewBag.UpcomingEventList.Count > 0)
+                            {
+                                <div class="row">
+                                    @foreach (var eventItem in ViewBag.UpcomingEventList)
+                                    {
+                                        <div class="col-md-6 mb-3">
+                                            <a href="@Url.Action("EventAnalytics", new { id = eventItem.EventId })" class="text-decoration-none">
+                                                <div class="event-card p-3">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="flex-shrink-0">
+                                                            <div class="rounded" style="width: 80px; height: 80px; background: var(--gradient-success); display: flex; align-items: center; justify-content: center;">
+                                                                <i class="bi bi-calendar-event text-white fs-4"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="flex-grow-1 ms-3">
+                                                            <h6 class="mb-1 fw-bold text-dark">@eventItem.Title</h6>
+                                                            <p class="text-muted mb-1 small">
+                                                                <i class="bi bi-calendar me-1"></i>@eventItem.Date.ToString("MMM dd, yyyy")
+                                                            </p>
+                                                            <p class="text-muted mb-1 small">
+                                                                <i class="bi bi-geo-alt me-1"></i>@eventItem.Location
+                                                            </p>
+                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                <span class="badge bg-primary">$@eventItem.TicketPrice</span>
+                                                                <span class="badge @(eventItem.AvailableSeats > 0 ? "bg-success" : "bg-danger")">
+                                                                    @eventItem.AvailableSeats/@eventItem.TotalSeats seats
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-5">
+                                    <i class="bi bi-calendar-x display-1 text-muted mb-3"></i>
+                                    <h5 class="text-muted">No upcoming events</h5>
+                                    <p class="text-muted mb-3">Create your first event to get started!</p>
+                                    <a href="@Url.Action("CreateEvent")" class="btn btn-primary btn-glow">
+                                        <i class="bi bi-plus-circle me-2"></i>Create Event
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="bi bi-cart-check me-2"></i>Recent Bookings</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (ViewBag.RecentBookings != null && ViewBag.RecentBookings.Count > 0)
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Customer</th>
+                                                <th>Event</th>
+                                                <th>Date</th>
+                                                <th>Tickets</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var booking in ViewBag.RecentBookings)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@booking.User?.FullName</strong><br>
+                                                        <small class="text-muted">@booking.User?.Email</small>
+                                                    </td>
+                                                    <td>@booking.Event?.Title</td>
+                                                    <td>@booking.BookingDate.ToString("MMM dd")</td>
+                                                    <td>
+                                                        <span class="badge bg-info">@booking.NumberOfTickets</span>
+                                                        </td>
+                                                    <td>
+                                                        <span class="fw-bold text-success">$@booking.TotalAmount</span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge @(booking.Status == "Confirmed" ? "bg-success" : "bg-warning")">
+                                                            @booking.Status
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="bi bi-cart display-4 text-muted mb-3"></i>
+                                    <h6 class="text-muted">No recent bookings</h6>
+                                    <p class="text-muted small">Bookings will appear here</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Performance Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Ticket Sales</span>
+                            <span class="fw-bold">@ViewBag.TotalTicketsSold sold</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success performance-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Revenue Growth</span>
+                            <span class="fw-bold text-success">+15%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-info" style="width: 65%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Event Capacity</span>
+                            <span class="fw-bold">@((ViewBag.TotalEvents > 0 ? ViewBag.UpcomingEvents * 100 / ViewBag.TotalEvents : 0))%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-warning performance-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="bi bi-star text-primary fs-4"></i>
+                                <div class="h5 mt-2">@ViewBag.UpcomingEvents</div>
+                                <small class="text-muted">Active Events</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="bi bi-person-check text-success fs-4"></i>
+                                <div class="h5 mt-2">@ViewBag.TotalTicketsSold</div>
+                                <small class="text-muted">Attendees</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <i class="bi bi-cash-coin text-warning fs-4"></i>
+                                <div class="h5 mt-2">$@ViewBag.TotalRevenue</div>
+                                <small class="text-muted">Revenue</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <i class="bi bi-percent text-info fs-4"></i>
+                                <div class="h5 mt-2">85%</div>
+                                <small class="text-muted">Avg. Occupancy</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start mb-3 pb-3 border-bottom">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-calendar-plus text-success fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">New Event Created</h6>
+                            <p class="text-muted mb-1 small">"Summer Music Festival"</p>
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>2 hours ago
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3 pb-3 border-bottom">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-cart-check text-primary fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">5 New Bookings</h6>
+                            <p class="text-muted mb-1 small">For "Tech Conference 2024"</p>
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>Yesterday
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-graph-up-arrow text-warning fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">Revenue Update</h6>
+                            <p class="text-muted mb-1 small">Monthly target achieved</p>
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>3 days ago
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+        });
+
+                async function loadDashboardData() {
+            try {
+                showLoading();
+
+                const response = await fetch('@Url.Action("GetDashboardData", "Organizer")');
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    updateDashboardUI(data);
+
+                    if (result.warning) {
+                        console.warn('Dashboard warning:', result.warning);
+                        showAdvancedNotification(result.warning, 'warning');
+                    }
+                } else {
+                    showError(result.error || 'Failed to load dashboard data');
+                }
+            } catch (error) {
+                console.error('Dashboard error:', error);
+                showError('Network error: ' + error.message);
+                showFallbackData();
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function showFallbackData() {
+            document.getElementById('organizerNameNav').textContent = 'Organizer';
+            document.querySelectorAll('.stat-card h3')[0].textContent = '0';
+            document.querySelectorAll('.stat-card h3')[1].textContent = '0';
+            document.querySelectorAll('.stat-card h3')[2].textContent = '$0';
+            document.querySelectorAll('.stat-card h3')[3].textContent = '0';
+
+            showAdvancedNotification('Using demo data. Create an organizer account for real data.', 'info');
+        }
+
+                function updateDashboardUI(data) {
+            document.getElementById('organizerNameNav').textContent = data.organizerName || 'Organizer';
+            document.querySelector('.hero-content h1 span').textContent = data.companyName || data.organizerName;
+
+            document.querySelectorAll('.stat-card h3')[0].textContent = data.totalEvents;
+            document.querySelectorAll('.stat-card h3')[1].textContent = data.totalTicketsSold;
+            document.querySelectorAll('.stat-card h3')[2].textContent = '$' + data.totalRevenue.toLocaleString();
+            document.querySelectorAll('.stat-card h3')[3].textContent = data.upcomingEvents;
+
+            updateProgressBars(data);
+
+            updateUpcomingEvents(data.upcomingEventList);
+
+            updateRecentBookings(data.recentBookings);
+
+            updatePerformanceMetrics(data);
+
+            updateRecentActivity(data.recentActivity);
+        }
+
+        function updateUpcomingEvents(events) {
+            const container = document.querySelector('.event-card-container');
+            if (!container) return;
+
+            if (events && events.length > 0) {
+                let html = '';
+                events.forEach(event => {
+                    html += `
+                        <div class="col-md-6 mb-3">
+                            <a href="@Url.Action("EventAnalytics", "Organizer")/${event.eventId}" class="text-decoration-none">
+                                <div class="event-card p-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="rounded" style="width: 80px; height: 80px; background: var(--gradient-success); display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-calendar-event text-white fs-4"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1 fw-bold text-dark">${event.title}</h6>
+                                            <p class="text-muted mb-1 small">
+                                                <i class="bi bi-calendar me-1"></i>${new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                            </p>
+                                            <p class="text-muted mb-1 small">
+                                                <i class="bi bi-geo-alt me-1"></i>${event.location}
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge bg-primary">$${event.ticketPrice}</span>
+                                                <span class="badge ${event.availableSeats > 0 ? 'bg-success' : 'bg-danger'}">
+                                                    ${event.availableSeats}/${event.totalSeats} seats
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+        }
+
+        function updateRecentBookings(bookings) {
+            const container = document.querySelector('table tbody');
+            if (!container) return;
+
+            if (bookings && bookings.length > 0) {
+                let html = '';
+                bookings.forEach(booking => {
+                    html += `
+                        <tr>
+                            <td>
+                                <strong>${booking.customerName}</strong><br>
+                                <small class="text-muted">${booking.customerEmail}</small>
+                            </td>
+                            <td>${booking.title}</td>
+                            <td>${new Date(booking.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                            <td><span class="badge bg-info">${booking.numberOfTickets}</span></td>
+                            <td><span class="fw-bold text-success">$${booking.totalAmount}</span></td>
+                            <td><span class="badge bg-success">${booking.status}</span></td>
+                        </tr>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+        }
+
+        function updatePerformanceMetrics(data) {
+            const occupancyElement = document.querySelector('.quick-stats-occupancy');
+            if (occupancyElement) {
+                occupancyElement.textContent = data.avgOccupancyRate + '%';
+            }
+        }
+                function updateProgressBars(data) {
+            const upcomingProgress = document.getElementById('upcomingProgressBar');
+            if (upcomingProgress && data.totalEvents > 0) {
+                const width = Math.min(data.upcomingEvents * 100 / data.totalEvents, 100);
+                upcomingProgress.style.width = width + '%';
+            }
+
+            const performanceBars = document.querySelectorAll('.performance-progress');
+            if (performanceBars.length > 0) {
+                if (performanceBars[0]) {
+                    performanceBars[0].style.width = data.avgOccupancyRate + '%';
+                }
+                if (performanceBars[1]) {
+                    performanceBars[1].style.width = '65%'; 
+                }
+                // Update event capacity
+                if (performanceBars[2] && data.totalEvents > 0) {
+                    const capacityWidth = data.upcomingEvents * 100 / data.totalEvents;
+                    performanceBars[2].style.width = capacityWidth + '%';
+                }
+            }
+        }
+        function updateRecentActivity(activities) {
+            const container = document.querySelector('.recent-activity-container');
+            if (!container) return;
+
+            if (activities && activities.length > 0) {
+                let html = '';
+                activities.forEach(activity => {
+                    html += `
+                        <div class="d-flex align-items-start mb-3 pb-3 border-bottom">
+                            <div class="flex-shrink-0">
+                                <i class="bi bi-${activity.icon} text-success fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">${activity.type}</h6>
+                                <p class="text-muted mb-1 small">"${activity.title}"</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>${activity.time}
+                                </small>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+        }
+
+        function showLoading() {
+        }
+
+        function hideLoading() {
+        }
+
+        function showError(message) {
+            console.error('Dashboard error:', message);
+        }
+
+        setInterval(loadDashboardData, 60000);
+    </script>
+}

@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "Register - StarEvents";
+}
+
+<section class="register-section">
+    <div class="register-container">
+
+        <div class="register-left"></div>
+
+        <div class="register-right">
+            <div class="register-card">
+                <div class="register-header">
+                    <img src="/images/Shodwe.png" alt="StarEvents Logo" class="register-logo">
+                </div>
+
+                <h2 class="register-title">Create Your Account</h2>
+                <p class="register-subtitle">Sign up to access StarEvents</p>
+
+                <form method="post" asp-controller="Account" asp-action="Register" class="register-form">
+                    <div class="form-group">
+                        <label for="FullName">Full Name</label>
+                        <input type="text" id="FullName" name="FullName" placeholder="Enter your full name" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Email">Email</label>
+                        <input type="email" id="Email" name="Email" placeholder="Enter your email" required />
+                    </div>
+
+                    <div class="form-group password-wrapper">
+                        <label for="PasswordHash">Password</label>
+                        <input type="password" id="PasswordHash" name="PasswordHash" placeholder="Enter your password" required />
+                        <span class="toggle-password"><i class="bi bi-eye-fill"></i></span>
+                        <span id="strength-text" class="password-strength"></span>
+                    </div>
+
+                    <div class="form-group password-wrapper">
+                        <label for="ConfirmPassword">Confirm Password</label>
+                        <input type="password" id="ConfirmPassword" name="ConfirmPassword" placeholder="Confirm your password" required />
+                        <span class="toggle-password"><i class="bi bi-eye-fill"></i></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Role">Role</label>
+                        <select id="Role" name="Role" required>
+                            <option value="">Select Role</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Organizer">Organizer</option>
+                        </select>
+                    </div>
+
+
+                    <button type="submit" class="btn-gradient-register mt-3">Register</button>
+
+                    <div class="divider my-3">
+                        <span></span>
+                        <p>OR</p>
+                        <span></span>
+                    </div>
+
+                    <div class="social-login d-flex justify-content-center gap-3">
+                        <button type="button" class="btn-social btn-google">
+                            <i class="bi bi-google"></i> Sign up with Google
+                        </button>
+                        <button type="button" class="btn-social btn-facebook">
+                            <i class="bi bi-facebook"></i> Sign up with Facebook
+                        </button>
+                    </div>
+
+                    <p class="register-links mt-3">
+                        Already have an account? <a href="@Url.Action("Login", "Account")">Login here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<link rel="stylesheet" href="~/css/register.css" />
+
+<script src="~/js/register.js"></script>

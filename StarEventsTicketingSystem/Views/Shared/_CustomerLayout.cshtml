@@ -1,0 +1,1355 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+        :root {
+            --customer-primary: #6366f1;
+            --customer-dark: #4f46e5;
+            --customer-light: #818cf8;
+            --customer-secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --border-radius: 0.75rem;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --gradient-primary: linear-gradient(135deg, #6366f1, #4f46e5);
+            --gradient-success: linear-gradient(135deg, #10b981, #059669);
+            --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
+            --gradient-info: linear-gradient(135deg, #06b6d4, #0891b2);
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+        }
+
+        .customer-nav {
+            background: var(--gradient-primary);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #fff, #c7d2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+            .nav-brand::after {
+                content: '';
+                position: absolute;
+                bottom: -5px;
+                left: 0;
+                width: 0;
+                height: 2px;
+                background: linear-gradient(90deg, #6366f1, #8b5cf6);
+                transition: width 0.3s ease;
+            }
+
+            .nav-brand:hover::after {
+                width: 100%;
+            }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 0.75rem 1.25rem;
+            margin: 0 0.25rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+            .nav-link::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .nav-link:hover::before {
+                left: 100%;
+            }
+
+            .nav-link:hover, .nav-link.active {
+                background: rgba(255, 255, 255, 0.15);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .customer-modal .modal-content {
+            border-radius: var(--border-radius);
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .customer-modal .modal-header {
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            border: none;
+        }
+
+        .customer-modal .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+            .glass-card:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .btn-glow {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 0.875rem 2rem;
+            border-radius: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+            .btn-glow::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .btn-glow:hover::before {
+                left: 100%;
+            }
+
+            .btn-glow:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            }
+
+        .progress-3d {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+            .progress-3d::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 50%;
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+        .progress-bar-3d {
+            height: 100%;
+            background: var(--gradient);
+            position: relative;
+            transition: width 1s ease-in-out;
+        }
+
+            .progress-bar-3d::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 50%;
+                background: rgba(255, 255, 255, 0.2);
+            }
+
+        .dashboard-hero {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 5rem 0 3rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .dashboard-hero::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+                animation: float 6s ease-in-out infinite;
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: var(--gradient);
+                transform: scaleX(0);
+                transition: transform 0.3s ease;
+            }
+
+            .stat-card:hover::before {
+                transform: scaleX(1);
+            }
+
+            .stat-card:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-icon.primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .stat-icon.success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .stat-icon.warning {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .stat-icon.info {
+            background: var(--gradient-info);
+            color: white;
+        }
+
+        .gradient-text {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        @@keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .slide-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--customer-dark);
+            }
+
+        .event-card {
+            border: none;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+        }
+
+            .event-card:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: var(--shadow-hover);
+            }
+
+        .toast-container {
+            z-index: 9999;
+        }
+
+        .customer-toast {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            transform: translate(25%, -25%);
+            background: linear-gradient(45deg, #ef4444, #f97316);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                transform: translate(25%, -25%) scale(1);
+            }
+
+            50% {
+                transform: translate(25%, -25%) scale(1.1);
+            }
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: var(--shadow);
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        @@media (max-width: 768px) {
+            .dashboard-hero {
+                padding: 3rem 0 2rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem 1rem;
+                margin: 0.25rem;
+            }
+
+            .btn-glow {
+                padding: 0.75rem 1.5rem;
+            }
+        }
+    </style>
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div id="particles-js"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark customer-nav fixed-top">
+        <div class="container">
+            <a class="navbar-brand nav-brand" href="@Url.Action("Index", "Customer")">
+                <i class="bi bi-stars me-2"></i>StarEvents
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#customerNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="customerNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewData["Active"]?.ToString() == "Dashboard" ? "active" : "")"
+                           href="@Url.Action("Index", "Customer")">
+                            <i class="bi bi-house me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewData["Active"]?.ToString() == "Discover" ? "active" : "")"
+                           href="@Url.Action("SearchEvents", "Customer")">
+                            <i class="bi bi-search me-1"></i>Discover
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewData["Active"]?.ToString() == "MyBookings" ? "active" : "")"
+                           href="@Url.Action("MyBookings", "Customer")">
+                            <i class="bi bi-ticket-perforated me-1"></i>My Tickets
+                            <span class="badge bg-success ms-1" id="upcomingBookingsBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewData["Active"]?.ToString() == "LoyaltyRewards" ? "active" : "")"
+                           href="@Url.Action("LoyaltyRewards", "Customer")">
+                            <i class="bi bi-award me-1"></i>Rewards
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle position-relative" href="#" role="button"
+                           data-bs-toggle="dropdown" id="notificationDropdown">
+                            <i class="bi bi-bell me-1"></i>
+                            <span class="notification-badge d-none" id="notificationCount">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end glass-card" id="notificationList" style="min-width: 300px;">
+                            <li><h6 class="dropdown-header">Recent Notifications</h6></li>
+                            <li><div class="dropdown-item text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div><span class="ms-2">Loading...</span></div></li>
+                        </ul>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" id="profileDropdown">
+                            <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center me-2"
+                                 style="width: 32px; height: 32px;">
+                                <i class="bi bi-person text-white"></i>
+                            </div>
+                            <span id="userNameNav">Customer</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end glass-card">
+                            <li>
+                                <button class="dropdown-item" onclick="showProfileModal()">
+                                    <i class="bi bi-person me-2"></i>My Profile
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" onclick="showSettingsModal()">
+                                    <i class="bi bi-gear me-2"></i>Settings
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" onclick="showSupportModal()">
+                                    <i class="bi bi-headset me-2"></i>Support
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item text-danger" onclick="confirmLogout()">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-5">
+        @RenderBody()
+    </main>
+
+    <div class="modal fade customer-modal" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person me-2"></i>Customer Profile
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="profileForm">
+                        <div class="mb-4 text-center">
+                            <div class="profile-avatar mx-auto mb-3">
+                                <i class="bi bi-person-fill text-white fs-3"></i>
+                            </div>
+                            <h5 id="profileName">Loading...</h5>
+                            <p class="text-muted" id="profileEmail">customer@email.com</p>
+                            <div class="badge bg-warning" id="loyaltyBadge">Gold Member</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="dob">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" id="city">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Country</label>
+                                <input type="text" class="form-control" id="country">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade customer-modal" id="settingsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-gear me-2"></i>Settings
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-pills mb-4" id="settingsTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="general-tab" data-bs-toggle="pill" data-bs-target="#general" type="button">
+                                <i class="bi bi-sliders me-1"></i>General
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notifications-tab" data-bs-toggle="pill" data-bs-target="#notifications" type="button">
+                                <i class="bi bi-bell me-1"></i>Notifications
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="privacy-tab" data-bs-toggle="pill" data-bs-target="#privacy" type="button">
+                                <i class="bi bi-shield me-1"></i>Privacy
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="settingsTabContent">
+                        <div class="tab-pane fade show active" id="general" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">Time Zone</label>
+                                <select class="form-select" id="timezone">
+                                    <option value="UTC-5">Eastern Time (UTC-5)</option>
+                                    <option value="UTC-6">Central Time (UTC-6)</option>
+                                    <option value="UTC-7">Mountain Time (UTC-7)</option>
+                                    <option value="UTC-8">Pacific Time (UTC-8)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Preferred Language</label>
+                                <select class="form-select" id="language">
+                                    <option value="en">English</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                </select>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="darkMode">
+                                <label class="form-check-label" for="darkMode">Enable Dark Mode</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="autoLogin" checked>
+                                <label class="form-check-label" for="autoLogin">Remember Me (Auto Login)</label>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="notifications" role="tabpanel">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="eventReminders" checked>
+                                <label class="form-check-label" for="eventReminders">Event Reminders</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="promotionalEmails" checked>
+                                <label class="form-check-label" for="promotionalEmails">Promotional Offers</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="priceAlerts">
+                                <label class="form-check-label" for="priceAlerts">Price Drop Alerts</label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Notification Frequency</label>
+                                <select class="form-select" id="notificationFrequency">
+                                    <option value="instant">Instant</option>
+                                    <option value="daily">Daily Digest</option>
+                                    <option value="weekly">Weekly Summary</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="privacy" role="tabpanel">
+                            <div class="alert alert-info mb-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Control how your data is used and shared.
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="dataCollection" checked>
+                                <label class="form-check-label" for="dataCollection">Allow data collection for personalized experience</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="thirdPartySharing">
+                                <label class="form-check-label" for="thirdPartySharing">Share data with trusted partners</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="marketingEmails" checked>
+                                <label class="form-check-label" for="marketingEmails">Receive marketing emails</label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Change Password</label>
+                                <button class="btn btn-outline-primary w-100" onclick="showChangePasswordModal()">
+                                    Change Password
+                                </button>
+                            </div>
+
+                            <div class="mb-3">
+                                <button class="btn btn-outline-danger w-100" onclick="showDeleteAccountModal()">
+                                    <i class="bi bi-trash me-2"></i>Delete Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                            <i class="bi bi-save me-2"></i>Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade customer-modal" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-shield-lock me-2"></i>Change Password
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                            <div class="form-text">Minimum 8 characters with letters and numbers</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            After changing your password, you'll need to log in again.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-key me-2"></i>Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade customer-modal" id="supportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-headset me-2"></i>Customer Support
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-headset display-4 text-primary mb-3"></i>
+                        <h4>How can we help you?</h4>
+                        <p class="text-muted">We're here to assist you 24/7</p>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card text-center border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <i class="bi bi-chat-dots display-6 text-primary mb-3"></i>
+                                    <h5>Live Chat</h5>
+                                    <p class="text-muted small">Chat with our support team</p>
+                                    <button class="btn btn-outline-primary w-100" onclick="startLiveChat()">
+                                        Start Chat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card text-center border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <i class="bi bi-envelope display-6 text-success mb-3"></i>
+                                    <h5>Email Support</h5>
+                                    <p class="text-muted small">Send us an email</p>
+                                    <button class="btn btn-outline-success w-100" onclick="sendEmail()">
+                                        Send Email
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6>Frequently Asked Questions</h6>
+                        <div class="accordion" id="faqAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                        How do I cancel a booking?
+                                    </button>
+                                </h2>
+                                <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        You can cancel bookings from "My Tickets" section up to 24 hours before the event.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                        How do I redeem loyalty points?
+                                    </button>
+                                </h2>
+                                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Visit the "Rewards" section to see available rewards and redemption options.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6>Contact Information</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-telephone me-2"></i> Support: 1-800-STAR-EVT</li>
+                            <li><i class="bi bi-envelope me-2"></i> Email: support@starevents.com</li>
+                            <li><i class="bi bi-clock me-2"></i> Hours: 24/7</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade customer-modal" id="logoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout Confirmation
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-question-circle display-4 text-warning"></i>
+                    </div>
+                    <h5>Are you sure you want to logout?</h5>
+                    <p class="text-muted">You'll need to log in again to access your dashboard.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="performLogout()">
+                        <i class="bi bi-box-arrow-right me-2"></i>Yes, Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="liveToast" class="toast customer-toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle text-primary me-2"></i>
+                <strong class="me-auto" id="toastTitle">Notification</strong>
+                <small>Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                Message will appear here
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: "#6366f1" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.3, random: true },
+                    size: { value: 3, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#6366f1",
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 1.5,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: true, mode: "repulse" },
+                        onclick: { enable: true, mode: "push" }
+                    }
+                }
+            });
+
+            loadUserInfo();
+
+            loadNotifications();
+
+            initializeAnimations();
+
+            initializeForms();
+        });
+
+        function showProfileModal() {
+            const modal = new bootstrap.Modal(document.getElementById('profileModal'));
+            loadProfileData();
+            modal.show();
+        }
+
+        function showSettingsModal() {
+            const modal = new bootstrap.Modal(document.getElementById('settingsModal'));
+            loadSettingsData();
+            modal.show();
+        }
+
+        function showSupportModal() {
+            const modal = new bootstrap.Modal(document.getElementById('supportModal'));
+            modal.show();
+        }
+
+        function showChangePasswordModal() {
+            const settingsModal = bootstrap.Modal.getInstance(document.getElementById('settingsModal'));
+            if (settingsModal) settingsModal.hide();
+
+            setTimeout(() => {
+                const passwordModal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+                passwordModal.show();
+            }, 300);
+        }
+
+        function showDeleteAccountModal() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                showToast('Account deletion requested. Contact support for assistance.', 'warning');
+            }
+        }
+
+        function confirmLogout() {
+            const modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            modal.show();
+        }
+
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('@Url.Action("GetDashboardData", "Customer")');
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+
+                    const nameElement = document.getElementById('userNameNav');
+                    if (nameElement) {
+                        nameElement.textContent = data.userName || 'Customer';
+                    }
+
+                    const upcomingBadge = document.getElementById('upcomingBookingsBadge');
+                    if (upcomingBadge && data.upcomingBookings) {
+                        upcomingBadge.textContent = data.upcomingBookings;
+                    }
+
+                    window.userData = data;
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                showToast('Error loading user information', 'error');
+            }
+        }
+
+        async function loadProfileData() {
+            try {
+                if (window.userData) {
+                    document.getElementById('profileName').textContent = window.userData.userName || 'Customer';
+                    document.getElementById('profileEmail').textContent = window.userData.email || 'customer@email.com';
+                    document.getElementById('fullName').value = window.userData.userName || '';
+                    document.getElementById('email').value = window.userData.email || '';
+
+                    const loyaltyBadge = document.getElementById('loyaltyBadge');
+                    if (loyaltyBadge && window.userData.loyaltyLevel) {
+                        loyaltyBadge.textContent = window.userData.loyaltyLevel + ' Member';
+                        loyaltyBadge.className = 'badge ' + getLoyaltyBadgeClass(window.userData.loyaltyLevel);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading profile data:', error);
+            }
+        }
+
+        function getLoyaltyBadgeClass(level) {
+            switch(level.toLowerCase()) {
+                case 'diamond': return 'bg-primary';
+                case 'platinum': return 'bg-info';
+                case 'gold': return 'bg-warning';
+                case 'silver': return 'bg-secondary';
+                default: return 'bg-success';
+            }
+        }
+
+        async function loadSettingsData() {
+            try {
+                const savedSettings = JSON.parse(localStorage.getItem('customerSettings')) || {};
+
+                if (savedSettings.timezone) {
+                    document.getElementById('timezone').value = savedSettings.timezone;
+                }
+                if (savedSettings.language) {
+                    document.getElementById('language').value = savedSettings.language;
+                }
+                if (savedSettings.darkMode !== undefined) {
+                    document.getElementById('darkMode').checked = savedSettings.darkMode;
+                }
+                if (savedSettings.autoLogin !== undefined) {
+                    document.getElementById('autoLogin').checked = savedSettings.autoLogin;
+                }
+                if (savedSettings.emailNotifications !== undefined) {
+                    document.getElementById('emailNotifications').checked = savedSettings.emailNotifications;
+                }
+                if (savedSettings.eventReminders !== undefined) {
+                    document.getElementById('eventReminders').checked = savedSettings.eventReminders;
+                }
+                if (savedSettings.promotionalEmails !== undefined) {
+                    document.getElementById('promotionalEmails').checked = savedSettings.promotionalEmails;
+                }
+                if (savedSettings.priceAlerts !== undefined) {
+                    document.getElementById('priceAlerts').checked = savedSettings.priceAlerts;
+                }
+                if (savedSettings.notificationFrequency) {
+                    document.getElementById('notificationFrequency').value = savedSettings.notificationFrequency;
+                }
+                if (savedSettings.dataCollection !== undefined) {
+                    document.getElementById('dataCollection').checked = savedSettings.dataCollection;
+                }
+                if (savedSettings.thirdPartySharing !== undefined) {
+                    document.getElementById('thirdPartySharing').checked = savedSettings.thirdPartySharing;
+                }
+                if (savedSettings.marketingEmails !== undefined) {
+                    document.getElementById('marketingEmails').checked = savedSettings.marketingEmails;
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+
+        async function loadNotifications() {
+            try {
+                setTimeout(() => {
+                    const notificationBadge = document.getElementById('notificationCount');
+                    const notificationList = document.getElementById('notificationList');
+
+                    if (notificationBadge) {
+                        notificationBadge.textContent = '3';
+                        notificationBadge.classList.remove('d-none');
+                    }
+
+                    if (notificationList) {
+                        notificationList.innerHTML = `
+                            <li><h6 class="dropdown-header">Recent Notifications</h6></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-calendar-check text-success me-2"></i>Booking confirmed for "Summer Festival"</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-award text-warning me-2"></i>You earned 50 loyalty points!</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-ticket-perforated text-primary me-2"></i>New events matching your interests</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="#">View all notifications</a></li>
+                        `;
+                    }
+                }, 1000);
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        function initializeForms() {
+            document.getElementById('profileForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const formData = {
+                    fullName: document.getElementById('fullName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    dob: document.getElementById('dob').value,
+                    city: document.getElementById('city').value,
+                    country: document.getElementById('country').value
+                };
+
+                try {
+                    showToast('Profile updated successfully!', 'success');
+
+                    document.getElementById('userNameNav').textContent = formData.fullName;
+                    document.getElementById('profileName').textContent = formData.fullName;
+
+                    setTimeout(() => {
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
+                        modal.hide();
+                    }, 1500);
+                } catch (error) {
+                    showToast('Error updating profile: ' + error.message, 'error');
+                }
+            });
+
+            document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (newPassword !== confirmPassword) {
+                    showToast('New passwords do not match!', 'error');
+                    return;
+                }
+
+                if (newPassword.length < 8) {
+                    showToast('Password must be at least 8 characters', 'error');
+                    return;
+                }
+
+                try {
+                    showToast('Password changed successfully! Please log in again.', 'success');
+                    this.reset();
+
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+                    modal.hide();
+
+                    setTimeout(() => {
+                        confirmLogout();
+                    }, 2000);
+                } catch (error) {
+                    showToast('Error changing password: ' + error.message, 'error');
+                }
+            });
+        }
+
+        async function saveSettings() {
+            try {
+                const settings = {
+                    timezone: document.getElementById('timezone').value,
+                    language: document.getElementById('language').value,
+                    darkMode: document.getElementById('darkMode').checked,
+                    autoLogin: document.getElementById('autoLogin').checked,
+                    emailNotifications: document.getElementById('emailNotifications').checked,
+                    eventReminders: document.getElementById('eventReminders').checked,
+                    promotionalEmails: document.getElementById('promotionalEmails').checked,
+                    priceAlerts: document.getElementById('priceAlerts').checked,
+                    notificationFrequency: document.getElementById('notificationFrequency').value,
+                    dataCollection: document.getElementById('dataCollection').checked,
+                    thirdPartySharing: document.getElementById('thirdPartySharing').checked,
+                    marketingEmails: document.getElementById('marketingEmails').checked
+                };
+
+                localStorage.setItem('customerSettings', JSON.stringify(settings));
+
+                if (settings.darkMode) {
+                    document.body.classList.add('bg-dark', 'text-light');
+                } else {
+                    document.body.classList.remove('bg-dark', 'text-light');
+                }
+
+                showToast('Settings saved successfully!', 'success');
+
+                setTimeout(() => {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('settingsModal'));
+                    modal.hide();
+                }, 1500);
+
+            } catch (error) {
+                showToast('Error saving settings: ' + error.message, 'error');
+            }
+        }
+
+        function startLiveChat() {
+            showToast('Live chat is coming soon!', 'info');
+        }
+
+        function sendEmail() {
+            window.location.href = 'mailto:support@starevents.com?subject=Customer Support Request';
+        }
+
+        function performLogout() {
+            try {
+                const logoutModal = bootstrap.Modal.getInstance(document.getElementById('logoutModal'));
+                if (logoutModal) logoutModal.hide();
+
+                showToast('Logging out...', 'info');
+
+                setTimeout(() => {
+                    window.location.href = '@Url.Action("Login", "Account")';
+                }, 1000);
+
+            } catch (error) {
+                showToast('Error during logout: ' + error.message, 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toastEl = document.getElementById('liveToast');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+
+            let icon = 'bi-info-circle';
+            let title = 'Notification';
+
+            switch(type) {
+                case 'success':
+                    icon = 'bi-check-circle';
+                    title = 'Success';
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-success me-2`;
+                    break;
+                case 'error':
+                    icon = 'bi-exclamation-triangle';
+                    title = 'Error';
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-danger me-2`;
+                    break;
+                case 'warning':
+                    icon = 'bi-exclamation-circle';
+                    title = 'Warning';
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-warning me-2`;
+                    break;
+                default:
+                    toastEl.querySelector('.toast-header i').className = `bi ${icon} text-primary me-2`;
+            }
+
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+
+        function initializeAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0) scale(1)';
+
+                        if (entry.target.classList.contains('stat-card')) {
+                            setTimeout(() => {
+                                const icon = entry.target.querySelector('.stat-icon');
+                                if (icon) {
+                                    icon.style.transform = 'scale(1.1) rotate(5deg)';
+                                }
+                            }, 300);
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.stat-card, .event-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px) scale(0.95)';
+                el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                observer.observe(el);
+            });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                window.location.href = '@Url.Action("SearchEvents", "Customer")';
+            }
+            if (e.key === '?') {
+                e.preventDefault();
+                showToast('Press Ctrl+K to search events', 'info');
+            }
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

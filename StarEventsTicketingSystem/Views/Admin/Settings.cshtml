@@ -1,0 +1,1212 @@
+﻿@model StarEventsTicketingSystem.Models.User
+@{
+    ViewData["Title"] = "Settings";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Active"] = "Settings";
+}
+
+@section Styles {
+    <style>
+        .settings-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .settings-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        .settings-sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .settings-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+            .nav-item:hover {
+                background: #f8fafc;
+            }
+
+            .nav-item.active {
+                background: #3b82f6;
+                color: white;
+            }
+
+            .nav-item i {
+                font-size: 1.2rem;
+                width: 20px;
+            }
+
+        .settings-section {
+            display: none;
+        }
+
+            .settings-section.active {
+                display: block;
+                animation: fadeIn 0.5s ease;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-advanced {
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-control-advanced {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+            .form-control-advanced:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+            .input-with-icon i {
+                position: absolute;
+                left: 1rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #6b7280;
+            }
+
+            .input-with-icon input {
+                padding-left: 3rem;
+            }
+
+        .btn-advanced {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-advanced {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+            .btn-primary-advanced:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            }
+
+        .btn-success-advanced {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+            .btn-success-advanced:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            }
+
+        .btn-danger-advanced {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+            .btn-danger-advanced:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+            }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+            .toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 26px;
+                width: 26px;
+                left: 4px;
+                bottom: 4px;
+                background-color: white;
+                transition: .4s;
+                border-radius: 50%;
+            }
+
+        input:checked + .slider {
+            background-color: #10b981;
+        }
+
+            input:checked + .slider:before {
+                transform: translateX(26px);
+            }
+
+        .preference-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .security-alert {
+            background: linear-gradient(135deg, #fef3c7, #f59e0b);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: #92400e;
+        }
+
+        .password-strength {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak {
+            background: #ef4444;
+            width: 25%;
+        }
+
+        .strength-medium {
+            background: #f59e0b;
+            width: 50%;
+        }
+
+        .strength-strong {
+            background: #10b981;
+            width: 75%;
+        }
+
+        .strength-very-strong {
+            background: #059669;
+            width: 100%;
+        }
+
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+            .notification-item:last-child {
+                border-bottom: none;
+            }
+
+        .theme-option {
+            display: inline-block;
+            margin-right: 1rem;
+            cursor: pointer;
+        }
+
+            .theme-option input {
+                display: none;
+            }
+
+            .theme-option .theme-preview {
+                width: 80px;
+                height: 60px;
+                border-radius: 8px;
+                border: 3px solid transparent;
+                transition: all 0.3s ease;
+            }
+
+            .theme-option input:checked + .theme-preview {
+                border-color: #3b82f6;
+                transform: scale(1.05);
+            }
+
+        .theme-light {
+            background: linear-gradient(135deg, #ffffff, #f3f4f6);
+        }
+
+        .theme-dark {
+            background: linear-gradient(135deg, #1f2937, #111827);
+        }
+
+        .theme-blue {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+        }
+
+        .backup-option {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .backup-option:hover {
+                background: #e5e7eb;
+                transform: translateY(-2px);
+            }
+
+        .system-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .info-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .toast-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        @@keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-sidebar {
+                position: static;
+                margin-bottom: 2rem;
+            }
+
+            .settings-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+}
+
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>⚙️ System Settings</h1>
+        <p class="text-muted">Manage your account preferences and system configuration</p>
+    </div>
+
+    <div class="settings-grid">
+        <!-- Sidebar Navigation -->
+        <div class="settings-sidebar">
+            <div class="nav-item active" onclick="showSection('profile')">
+                <i class="bi bi-person"></i>
+                <span>Profile Settings</span>
+            </div>
+            <div class="nav-item" onclick="showSection('security')">
+                <i class="bi bi-shield-lock"></i>
+                <span>Security</span>
+            </div>
+            <div class="nav-item" onclick="showSection('notifications')">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+            </div>
+            <div class="nav-item" onclick="showSection('preferences')">
+                <i class="bi bi-sliders"></i>
+                <span>Preferences</span>
+            </div>
+            <div class="nav-item" onclick="showSection('system')">
+                <i class="bi bi-gear"></i>
+                <span>System</span>
+            </div>
+            <div class="nav-item" onclick="showSection('backup')">
+                <i class="bi bi-cloud-arrow-down"></i>
+                <span>Backup & Restore</span>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="settings-content">
+            <!-- Profile Settings -->
+            <div id="profile-section" class="settings-section active">
+                <h3>👤 Profile Settings</h3>
+                <p class="text-muted">Manage your personal information and account details</p>
+
+                <form id="profileForm" class="form-advanced">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-person"></i>
+                            <input type="text" class="form-control-advanced" id="fullName"
+                                   value="@Model?.FullName" placeholder="Enter your full name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" class="form-control-advanced" id="email"
+                                   value="@Model?.Email" placeholder="Enter your email address">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-phone"></i>
+                            <input type="tel" class="form-control-advanced" id="phone"
+                                   value="@Model?.Phone" placeholder="Enter your phone number">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-control-advanced" id="role">
+                            <option value="admin" selected="@(Model?.Role == "admin")">Administrator</option>
+                            <option value="manager" selected="@(Model?.Role == "manager")">Manager</option>
+                            <option value="user" selected="@(Model?.Role == "user")">User</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn-advanced btn-primary-advanced" onclick="updateProfile()">
+                        <i class="bi bi-check-lg"></i> Update Profile
+                    </button>
+                </form>
+            </div>
+
+            <!-- Security Settings -->
+            <div id="security-section" class="settings-section">
+                <h3>🔒 Security Settings</h3>
+                <p class="text-muted">Manage your password and security preferences</p>
+
+                <div class="security-alert">
+                    <i class="bi bi-shield-exclamation"></i>
+                    <strong>Security Recommendation:</strong> Change your password every 90 days
+                </div>
+
+                <form id="passwordForm" class="form-advanced">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control-advanced" id="currentPassword"
+                                   placeholder="Enter current password">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-key"></i>
+                            <input type="password" class="form-control-advanced" id="newPassword"
+                                   placeholder="Enter new password" onkeyup="checkPasswordStrength()">
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar" id="passwordStrength"></div>
+                        </div>
+                        <small class="text-muted" id="passwordTips"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-key-fill"></i>
+                            <input type="password" class="form-control-advanced" id="confirmPassword"
+                                   placeholder="Confirm new password">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-advanced btn-success-advanced" onclick="changePassword()">
+                        <i class="bi bi-shield-check"></i> Change Password
+                    </button>
+                </form>
+
+                <div style="margin-top: 3rem;">
+                    <h4>Two-Factor Authentication</h4>
+                    <div class="preference-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>Enable 2FA</strong>
+                                <p class="text-muted" style="margin: 0.5rem 0 0 0;">Add an extra layer of security to your account</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="twoFactorEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div id="notifications-section" class="settings-section">
+                <h3>🔔 Notification Preferences</h3>
+                <p class="text-muted">Choose how you want to be notified</p>
+
+                <div class="notification-item">
+                    <div>
+                        <strong>Email Notifications</strong>
+                        <p class="text-muted">Receive notifications via email</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong>SMS Notifications</strong>
+                        <p class="text-muted">Receive notifications via SMS</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="smsNotifications">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong>Push Notifications</strong>
+                        <p class="text-muted">Receive push notifications</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="pushNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong>Booking Alerts</strong>
+                        <p class="text-muted">Get notified for new bookings</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="bookingAlerts" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div>
+                        <strong>Payment Notifications</strong>
+                        <p class="text-muted">Receive payment status updates</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="paymentNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button type="button" class="btn-advanced btn-primary-advanced" onclick="saveNotificationSettings()">
+                    <i class="bi bi-bell"></i> Save Notification Settings
+                </button>
+            </div>
+
+            <!-- Preferences -->
+            <div id="preferences-section" class="settings-section">
+                <h3>🎨 Preferences</h3>
+                <p class="text-muted">Customize your experience</p>
+
+                <div class="form-group">
+                    <label class="form-label">Theme</label>
+                    <div>
+                        <label class="theme-option">
+                            <input type="radio" name="theme" value="light" checked>
+                            <div class="theme-preview theme-light"></div>
+                            <div style="text-align: center; margin-top: 0.5rem;">Light</div>
+                        </label>
+                        <label class="theme-option">
+                            <input type="radio" name="theme" value="dark">
+                            <div class="theme-preview theme-dark"></div>
+                            <div style="text-align: center; margin-top: 0.5rem;">Dark</div>
+                        </label>
+                        <label class="theme-option">
+                            <input type="radio" name="theme" value="blue">
+                            <div class="theme-preview theme-blue"></div>
+                            <div style="text-align: center; margin-top: 0.5rem;">Blue</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Language</label>
+                    <select class="form-control-advanced" id="language">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Time Zone</label>
+                    <select class="form-control-advanced" id="timezone">
+                        <option value="utc">UTC</option>
+                        <option value="est">Eastern Time</option>
+                        <option value="pst">Pacific Time</option>
+                        <option value="cst">Central Time</option>
+                    </select>
+                </div>
+
+                <div class="preference-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>Auto-save</strong>
+                            <p class="text-muted" style="margin: 0.5rem 0 0 0;">Automatically save changes</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoSave" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-advanced btn-primary-advanced" onclick="savePreferences()">
+                    <i class="bi bi-save"></i> Save Preferences
+                </button>
+            </div>
+
+            <!-- System Settings -->
+            <div id="system-section" class="settings-section">
+                <h3>⚙️ System Information</h3>
+                <p class="text-muted">System status and performance metrics</p>
+
+                <div class="system-info-grid">
+                    <div class="info-card">
+                        <div class="info-value" id="userCount">0</div>
+                        <div class="info-label">Total Users</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-value" id="eventCount">0</div>
+                        <div class="info-label">Active Events</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-value" id="bookingCount">0</div>
+                        <div class="info-label">Total Bookings</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-value" id="revenueCount">Rs. 0</div>
+                        <div class="info-label">Total Revenue</div>
+                    </div>
+                </div>
+
+                <h4>System Maintenance</h4>
+                <div class="preference-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div>
+                            <strong>Clear Cache</strong>
+                            <p class="text-muted" style="margin: 0.5rem 0 0 0;">Clear system cache to improve performance</p>
+                        </div>
+                        <button type="button" class="btn-advanced btn-primary-advanced" onclick="clearCache()">
+                            <i class="bi bi-trash"></i> Clear Cache
+                        </button>
+                    </div>
+                </div>
+
+                <div class="preference-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div>
+                            <strong>Rebuild Search Index</strong>
+                            <p class="text-muted" style="margin: 0.5rem 0 0 0;">Rebuild search indexes for better performance</p>
+                        </div>
+                        <button type="button" class="btn-advanced btn-primary-advanced" onclick="rebuildIndex()">
+                            <i class="bi bi-search"></i> Rebuild Index
+                        </button>
+                    </div>
+                </div>
+
+                <div class="preference-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>System Diagnostics</strong>
+                            <p class="text-muted" style="margin: 0.5rem 0 0 0;">Run system diagnostics</p>
+                        </div>
+                        <button type="button" class="btn-advanced btn-success-advanced" onclick="runDiagnostics()">
+                            <i class="bi bi-gear"></i> Run Diagnostics
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backup & Restore -->
+            <div id="backup-section" class="settings-section">
+                <h3>💾 Backup & Restore</h3>
+                <p class="text-muted">Manage your data backups and restoration</p>
+
+                <div class="backup-option" onclick="createBackup()">
+                    <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <h4>Create Backup</h4>
+                    <p class="text-muted">Create a complete backup of your system data</p>
+                </div>
+
+                <div class="backup-option" onclick="restoreBackup()">
+                    <i class="bi bi-cloud-arrow-down" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <h4>Restore Backup</h4>
+                    <p class="text-muted">Restore system from a previous backup</p>
+                </div>
+
+                <div class="backup-option" onclick="exportData()">
+                    <i class="bi bi-download" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <h4>Export Data</h4>
+                    <p class="text-muted">Export your data in various formats</p>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h4>Recent Backups</h4>
+                    <div id="backupList" class="preference-card">
+                        <p class="text-muted">No backups available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Global state
+        let currentSection = 'profile';
+
+        // Initialize settings page
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('⚙️ Settings page initialized');
+            loadSystemInfo();
+            loadBackupList();
+        });
+
+        // Section navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId + '-section').classList.add('active');
+
+            // Add active class to clicked nav item
+            event.currentTarget.classList.add('active');
+            currentSection = sectionId;
+        }
+
+        // Profile Management
+        async function updateProfile() {
+            const profileData = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                role: document.getElementById('role').value,
+                bio: document.getElementById('bio').value
+            };
+
+            showLoading('Updating profile...');
+
+            try {
+                const response = await fetch('/Admin/UpdateProfile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Profile updated successfully!', 'success');
+                } else {
+                    showToast(result.message || 'Error updating profile', 'error');
+                }
+            } catch (error) {
+                showToast('Error updating profile: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Password Management
+        function checkPasswordStrength() {
+            const password = document.getElementById('newPassword').value;
+            const strengthBar = document.getElementById('passwordStrength');
+            const tips = document.getElementById('passwordTips');
+
+            let strength = 0;
+            let tipsText = '';
+
+            // Check password length
+            if (password.length >= 8) strength += 25;
+            else tipsText += '• At least 8 characters<br>';
+
+            // Check for mixed case
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength += 25;
+            else tipsText += '• Both lowercase and uppercase letters<br>';
+
+            // Check for numbers
+            if (password.match(/\d/)) strength += 25;
+            else tipsText += '• At least one number<br>';
+
+            // Check for special characters
+            if (password.match(/[^a-zA-Z\d]/)) strength += 25;
+            else tipsText += '• At least one special character<br>';
+
+            // Update strength bar
+            strengthBar.className = 'strength-bar';
+            if (strength <= 25) {
+                strengthBar.classList.add('strength-weak');
+                tipsText = 'Weak password. ' + tipsText;
+            } else if (strength <= 50) {
+                strengthBar.classList.add('strength-medium');
+                tipsText = 'Medium strength. ' + tipsText;
+            } else if (strength <= 75) {
+                strengthBar.classList.add('strength-strong');
+                tipsText = 'Strong password. ' + tipsText;
+            } else {
+                strengthBar.classList.add('strength-very-strong');
+                tipsText = 'Very strong password!';
+            }
+
+            tips.innerHTML = tipsText;
+        }
+
+        async function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showToast('Please fill in all password fields', 'warning');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                showToast('Password must be at least 8 characters long', 'warning');
+                return;
+            }
+
+            showLoading('Changing password...');
+
+            try {
+                const response = await fetch('/Admin/ChangePassword', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Password changed successfully!', 'success');
+                    // Clear password fields
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                    document.getElementById('passwordStrength').className = 'strength-bar';
+                    document.getElementById('passwordTips').innerHTML = '';
+                } else {
+                    showToast(result.message || 'Error changing password', 'error');
+                }
+            } catch (error) {
+                showToast('Error changing password: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Notification Settings
+        async function saveNotificationSettings() {
+            const settings = {
+                email: document.getElementById('emailNotifications').checked,
+                sms: document.getElementById('smsNotifications').checked,
+                push: document.getElementById('pushNotifications').checked,
+                bookingAlerts: document.getElementById('bookingAlerts').checked,
+                paymentNotifications: document.getElementById('paymentNotifications').checked
+            };
+
+            showLoading('Saving notification settings...');
+
+            try {
+                const response = await fetch('/Admin/SaveNotificationSettings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(settings)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Notification settings saved!', 'success');
+                } else {
+                    showToast('Error saving settings', 'error');
+                }
+            } catch (error) {
+                showToast('Error saving settings: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Preferences
+        async function savePreferences() {
+            const theme = document.querySelector('input[name="theme"]:checked').value;
+            const language = document.getElementById('language').value;
+            const timezone = document.getElementById('timezone').value;
+            const autoSave = document.getElementById('autoSave').checked;
+
+            const preferences = {
+                theme: theme,
+                language: language,
+                timezone: timezone,
+                autoSave: autoSave
+            };
+
+            showLoading('Saving preferences...');
+
+            try {
+                const response = await fetch('/Admin/SavePreferences', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(preferences)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Preferences saved successfully!', 'success');
+                    // Apply theme immediately
+                    applyTheme(theme);
+                } else {
+                    showToast('Error saving preferences', 'error');
+                }
+            } catch (error) {
+                showToast('Error saving preferences: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function applyTheme(theme) {
+            // Simple theme application - you can expand this
+            document.documentElement.setAttribute('data-theme', theme);
+            console.log('Theme applied:', theme);
+        }
+
+        // System Functions
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/Admin/GetSystemInfo');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('userCount').textContent = data.users;
+                    document.getElementById('eventCount').textContent = data.events;
+                    document.getElementById('bookingCount').textContent = data.bookings;
+                    document.getElementById('revenueCount').textContent = 'Rs. ' + data.revenue.toLocaleString();
+                }
+            } catch (error) {
+                console.error('Error loading system info:', error);
+            }
+        }
+
+        async function clearCache() {
+            showLoading('Clearing cache...');
+
+            try {
+                const response = await fetch('/Admin/ClearCache', { method: 'POST' });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Cache cleared successfully!', 'success');
+                } else {
+                    showToast('Error clearing cache', 'error');
+                }
+            } catch (error) {
+                showToast('Error clearing cache: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function rebuildIndex() {
+            showLoading('Rebuilding search index...');
+
+            try {
+                const response = await fetch('/Admin/RebuildIndex', { method: 'POST' });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Search index rebuilt successfully!', 'success');
+                } else {
+                    showToast('Error rebuilding index', 'error');
+                }
+            } catch (error) {
+                showToast('Error rebuilding index: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function runDiagnostics() {
+            showLoading('Running diagnostics...');
+
+            try {
+                const response = await fetch('/Admin/RunDiagnostics', { method: 'POST' });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Diagnostics completed successfully!', 'success');
+                    // You could show a modal with detailed results here
+                    console.log('Diagnostics results:', result.results);
+                } else {
+                    showToast('Error running diagnostics', 'error');
+                }
+            } catch (error) {
+                showToast('Error running diagnostics: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Backup Functions
+        async function createBackup() {
+            showLoading('Creating backup...');
+
+            try {
+                const response = await fetch('/Admin/CreateBackup', { method: 'POST' });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Backup created successfully!', 'success');
+                    loadBackupList();
+                } else {
+                    showToast('Error creating backup', 'error');
+                }
+            } catch (error) {
+                showToast('Error creating backup: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function restoreBackup() {
+            // This would typically open a file picker or modal
+            showToast('Please select a backup file to restore', 'info');
+        }
+
+        async function exportData() {
+            // Trigger file download
+            window.location.href = '/Admin/ExportAllData';
+        }
+
+        async function loadBackupList() {
+            try {
+                const response = await fetch('/Admin/GetBackups');
+                const result = await response.json();
+
+                if (result.success && result.backups.length > 0) {
+                    const backupList = document.getElementById('backupList');
+                    backupList.innerHTML = result.backups.map(backup => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb;">
+                            <div>
+                                <strong>${backup.name}</strong>
+                                <div class="text-muted">${new Date(backup.date).toLocaleDateString()}</div>
+                            </div>
+                            <button class="btn-advanced btn-primary-advanced" onclick="downloadBackup('${backup.name}')">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading backups:', error);
+            }
+        }
+
+        async function downloadBackup(backupName) {
+            window.location.href = `/Admin/DownloadBackup?name=${encodeURIComponent(backupName)}`;
+        }
+
+        // Utility Functions
+        function showLoading(message) {
+            // Simple loading implementation
+            console.log('Loading:', message);
+            // You could show a spinner here
+        }
+
+        function hideLoading() {
+            // Hide loading indicator
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-${getToastIcon(type)}"></i>
+                    ${message}
+                </div>
+            `;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                if (document.body.contains(toast)) {
+                    document.body.removeChild(toast);
+                }
+            }, 5000);
+        }
+
+        function getToastIcon(type) {
+            switch (type) {
+                case 'success': return 'check-circle';
+                case 'error': return 'exclamation-circle';
+                case 'warning': return 'exclamation-triangle';
+                default: return 'info-circle';
+            }
+        }
+    </script>
+}

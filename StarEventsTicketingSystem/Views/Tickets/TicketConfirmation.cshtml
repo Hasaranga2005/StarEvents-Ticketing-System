@@ -1,0 +1,7 @@
+﻿@model StarEventsTicketingSystem.Models.Ticket
+<h1>Ticket Confirmation</h1>
+<p>Event: @Model.Event.Title</p>
+<p>Quantity: @Model.Quantity</p>
+<p>Booking ID: @Model.TicketId</p>
+<img src="@ViewBag.QRCodeImage" alt="QR Code" />
+<a href="/Tickets/MyTickets" class="btn btn-primary">My Tickets</a>

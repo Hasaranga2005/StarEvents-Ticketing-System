@@ -1,0 +1,42 @@
+﻿<aside class="sidebar" id="sidebar" aria-label="Admin Sidebar">
+    <div class="brand">
+        <img src="~/images/Shodwe.png" alt="StarEvents logo" class="brand-logo" />
+        <div class="brand-text">
+            <h1>StarEvents</h1>
+            <small>Admin Console</small>
+        </div>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+        <a class="nav-item @(ViewData["Active"] as string == "Dashboard" ? "active" : "")" href="@Url.Action("Dashboard","Admin")">
+            <i class="bi bi-speedometer2"></i><span>Overview</span>
+        </a>
+        <a class="nav-item @(ViewData["Active"] as string == "Users" ? "active" : "")" href="@Url.Action("Users","Admin")">
+            <i class="bi bi-people-fill"></i><span>Users</span>
+        </a>
+        <a class="nav-item @(ViewData["Active"] as string == "Events" ? "active" : "")" href="@Url.Action("Events","Admin")">
+            <i class="bi bi-calendar-event"></i><span>Events</span>
+        </a>
+        <a class="nav-item @(ViewData["Active"] as string == "Venues" ? "active" : "")" href="@Url.Action("Venues","Admin")">
+            <i class="bi bi-building"></i><span>Venues</span>
+        </a>
+        <a class="nav-item @(ViewData["Active"] as string == "Bookings" ? "active" : "")" href="@Url.Action("Bookings","Admin")">
+            <i class="bi bi-ticket-perforated"></i><span>Bookings</span>
+        </a>
+        <a class="nav-item @(ViewData["Active"] as string == "Reports" ? "active" : "")" href="@Url.Action("Reports","Admin")">
+            <i class="bi bi-bar-chart-line"></i><span>Reports</span>
+        </a>
+        <a class="nav-item @(ViewData["Active"] as string == "Settings" ? "active" : "")" href="@Url.Action("Settings","Admin")">
+            <i class="bi bi-gear"></i><span>Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <button id="toggleSidebar" aria-label="Collapse sidebar" title="Collapse sidebar">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <a href="@Url.Action("Logout","Account")" class="signout">
+            <i class="bi bi-box-arrow-right"></i> Sign out
+        </a>
+    </div>
+</aside>

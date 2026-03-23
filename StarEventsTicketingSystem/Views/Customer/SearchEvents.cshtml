@@ -1,0 +1,1505 @@
+﻿@model IEnumerable<StarEventsTicketingSystem.Models.Event>
+@{
+    ViewData["Title"] = "Discover Events";
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Active"] = "Discover";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --primary-purple: #6366f1;
+            --purple-dark: #4f46e5;
+            --purple-light: #8b5cf6;
+            --purple-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --purple-glow: 0 0 50px rgba(99, 102, 241, 0.3);
+        }
+
+        .discover-hero {
+            background: var(--purple-gradient);
+            color: white;
+            padding: 5rem 0 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .discover-hero::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" fill="rgba(255,255,255,0.1)"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25"/></svg>') no-repeat bottom;
+                background-size: cover;
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .search-command {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            padding: 0.75rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .command-key {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
+        .mega-search {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .search-input-mega {
+            background: white;
+            border: none;
+            border-radius: 1rem;
+            padding: 1.25rem 1.5rem;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+            .search-input-mega:focus {
+                box-shadow: 0 20px 60px rgba(99, 102, 241, 0.3);
+                transform: translateY(-2px);
+            }
+
+        .search-btn-mega {
+            background: var(--purple-gradient);
+            border: none;
+            border-radius: 1rem;
+            padding: 1.25rem 2rem;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+        }
+
+            .search-btn-mega:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 15px 40px rgba(99, 102, 241, 0.5);
+            }
+
+        .quick-access-bar {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: -2rem;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-access-item {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+            .quick-access-item:hover {
+                border-color: var(--primary-purple);
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+            }
+
+            .quick-access-item i {
+                font-size: 2rem;
+                margin-bottom: 0.5rem;
+                background: var(--purple-gradient);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+        .smart-filters {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-category {
+            margin-bottom: 2rem;
+        }
+
+            .filter-category:last-child {
+                margin-bottom: 0;
+            }
+
+        .filter-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .filter-tags-advanced {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .filter-tag-advanced {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 2rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .filter-tag-advanced:hover {
+                border-color: var(--primary-purple);
+                color: var(--primary-purple);
+                transform: translateY(-2px);
+            }
+
+            .filter-tag-advanced.active {
+                background: var(--purple-gradient);
+                border-color: var(--primary-purple);
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(99, 102, 241, 0.3);
+            }
+
+        .date-picker-advanced {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .price-slider-advanced {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+        }
+
+            .price-slider-advanced::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background: var(--purple-gradient);
+                cursor: pointer;
+                box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+                border: 3px solid white;
+            }
+
+        .premium-event-card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            height: 100%;
+        }
+
+            .premium-event-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: var(--purple-gradient);
+                transform: scaleX(0);
+                transition: transform 0.4s ease;
+                z-index: 2;
+            }
+
+            .premium-event-card:hover::before {
+                transform: scaleX(1);
+            }
+
+            .premium-event-card:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+            }
+
+        .event-media {
+            height: 240px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .event-media img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.6s ease;
+            }
+
+        .premium-event-card:hover .event-media img {
+            transform: scale(1.1);
+        }
+
+        .event-premium-badges {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .premium-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-trending {
+            background: linear-gradient(45deg, #ec4899, #d946ef);
+            color: white;
+        }
+
+        .badge-featured {
+            background: linear-gradient(45deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .badge-exclusive {
+            background: var(--purple-gradient);
+            color: white;
+        }
+
+        .badge-soldout {
+            background: #1f2937;
+            color: white;
+        }
+
+        .event-premium-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+        }
+
+        .premium-event-card:hover .event-premium-actions {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .premium-action-btn {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #374151;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+            .premium-action-btn:hover {
+                background: white;
+                transform: scale(1.1);
+                color: var(--primary-purple);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            }
+
+            .premium-action-btn.active {
+                background: #ef4444;
+                color: white;
+            }
+
+        .event-premium-content {
+            padding: 2rem;
+        }
+
+        .event-category-premium {
+            color: var(--primary-purple);
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+
+        .event-title-premium {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+            .event-title-premium a {
+                color: inherit;
+                text-decoration: none;
+                transition: color 0.3s ease;
+            }
+
+                .event-title-premium a:hover {
+                    color: var(--primary-purple);
+                }
+
+        .event-meta-premium {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-item-premium {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+            .meta-item-premium i {
+                width: 20px;
+                color: var(--primary-purple);
+            }
+
+        .event-description-premium {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-premium-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .event-price-premium {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        .event-price-old-premium {
+            font-size: 1rem;
+            color: #9ca3af;
+            text-decoration: line-through;
+            margin-right: 0.5rem;
+        }
+
+        .event-availability-premium {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .availability-high {
+            color: #10b981;
+        }
+
+        .availability-medium {
+            color: #f59e0b;
+        }
+
+        .availability-low {
+            color: #ef4444;
+        }
+
+        .premium-events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .smart-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem 2rem;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .results-smart {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .controls-smart {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .sort-smart {
+            min-width: 200px;
+        }
+
+        .view-toggle-smart {
+            display: flex;
+            gap: 0.5rem;
+            background: #f8fafc;
+            padding: 0.5rem;
+            border-radius: 1rem;
+        }
+
+        .view-btn-smart {
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6b7280;
+        }
+
+            .view-btn-smart:hover {
+                background: white;
+                color: var(--primary-purple);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .view-btn-smart.active {
+                background: var(--purple-gradient);
+                color: white;
+                box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            }
+
+        .featured-section {
+            margin: 4rem 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+            .section-header h2 {
+                font-size: 2rem;
+                font-weight: 800;
+                background: var(--purple-gradient);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+        .section-nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            width: 3rem;
+            height: 3rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .nav-btn:hover {
+                border-color: var(--primary-purple);
+                color: var(--primary-purple);
+                transform: scale(1.1);
+            }
+
+        .premium-loading {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .premium-skeleton {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            height: 480px;
+        }
+
+        .skeleton-media {
+            height: 240px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        .skeleton-content-premium {
+            padding: 2rem;
+        }
+
+        .skeleton-line-premium {
+            height: 1rem;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+            .skeleton-line-premium.short {
+                width: 40%;
+            }
+
+            .skeleton-line-premium.medium {
+                width: 70%;
+            }
+
+        .pagination-premium {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 4rem;
+        }
+
+        .page-btn-premium {
+            min-width: 3.5rem;
+            height: 3.5rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+            .page-btn-premium:hover {
+                border-color: var(--primary-purple);
+                color: var(--primary-purple);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(99, 102, 241, 0.2);
+            }
+
+            .page-btn-premium.active {
+                background: var(--purple-gradient);
+                border-color: var(--primary-purple);
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            }
+
+            .page-btn-premium.disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+                .page-btn-premium.disabled:hover {
+                    transform: none;
+                    border-color: #e2e8f0;
+                    color: #6b7280;
+                    box-shadow: none;
+                }
+
+        @@media (max-width: 1200px) {
+            .premium-events-grid {
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .premium-events-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .smart-controls {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: stretch;
+            }
+
+            .controls-smart {
+                justify-content: space-between;
+            }
+
+            .event-meta-premium {
+                grid-template-columns: 1fr;
+            }
+
+            .mega-search {
+                padding: 1.5rem;
+            }
+        }
+
+        @@keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .slide-up-premium {
+            animation: slideUpPremium 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @@keyframes slideUpPremium {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .no-results-premium {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+            .no-results-premium i {
+                font-size: 6rem;
+                background: var(--purple-gradient);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                margin-bottom: 2rem;
+            }
+
+            .no-results-premium h3 {
+                font-size: 2rem;
+                font-weight: 800;
+                margin-bottom: 1rem;
+                color: #1f2937;
+            }
+
+        .save-search-premium {
+            background: white;
+            border-radius: 2rem;
+            padding: 3rem;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+            border: 1px solid #f1f5f9;
+        }
+
+        .quick-stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .quick-stat-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+            .quick-stat-item:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+            }
+
+            .quick-stat-item i {
+                font-size: 2.5rem;
+                margin-bottom: 1rem;
+                background: var(--purple-gradient);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 600;
+        }
+    </style>
+}
+
+<section class="discover-hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-10">
+                    <div class="search-command">
+                        <span>Quick search:</span>
+                        <kbd class="command-key">Ctrl</kbd>
+                        <span>+</span>
+                        <kbd class="command-key">K</kbd>
+                    </div>
+
+                    <h1 class="display-3 fw-bold mb-4">Discover Extraordinary Events</h1>
+                    <p class="lead fs-4 mb-5">Find unforgettable experiences, from epic concerts to exclusive gatherings. Your next adventure awaits.</p>
+
+                    <div class="mega-search">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-lg-8">
+                                <input type="text"
+                                       class="form-control search-input-mega"
+                                       placeholder="Search events, artists, venues, or categories..."
+                                       id="megaSearchInput">
+                            </div>
+                            <div class="col-lg-2">
+                                <select class="form-select search-input-mega" id="searchCategory">
+                                    <option value="">All Categories</option>
+                                    <option value="music">Music</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="arts">Arts & Theater</option>
+                                    <option value="food">Food & Drink</option>
+                                    <option value="conference">Conferences</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-2">
+                                <button class="btn search-btn-mega w-100" id="megaSearchBtn">
+                                    <i class="bi bi-search me-2"></i>Explore
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="quick-access-bar">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="quick-access-item">
+                    <i class="bi bi-lightning-charge"></i>
+                    <div class="fw-bold">Trending Now</div>
+                    <small class="text-muted">Hot events</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="quick-access-item">
+                    <i class="bi bi-calendar-week"></i>
+                    <div class="fw-bold">This Weekend</div>
+                    <small class="text-muted">Weekend plans</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="quick-access-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <div class="fw-bold">Near You</div>
+                    <small class="text-muted">Local events</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="quick-access-item">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <div class="fw-bold">Last Minute</div>
+                    <small class="text-muted">Great deals</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="smart-filters">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="filter-category">
+                    <div class="filter-header">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-tags me-2"></i>Categories</h6>
+                    </div>
+                    <div class="filter-tags-advanced" id="premiumCategoryFilters">
+                        <div class="filter-tag-advanced active" data-category="all">
+                            <i class="bi bi-grid-3x3"></i>All Events
+                        </div>
+                        <div class="filter-tag-advanced" data-category="music">
+                            <i class="bi bi-music-note-beamed"></i>Music
+                        </div>
+                        <div class="filter-tag-advanced" data-category="sports">
+                            <i class="bi bi-trophy"></i>Sports
+                        </div>
+                        <div class="filter-tag-advanced" data-category="arts">
+                            <i class="bi bi-palette"></i>Arts & Theater
+                        </div>
+                        <div class="filter-tag-advanced" data-category="food">
+                            <i class="bi bi-cup-straw"></i>Food & Drink
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="filter-category">
+                    <div class="filter-header">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-calendar-range me-2"></i>Date & Time</h6>
+                    </div>
+                    <div class="date-picker-advanced">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">From Date</label>
+                            <input type="date" class="form-control" id="premiumDateFrom">
+                        </div>
+                        <div>
+                            <label class="form-label small fw-bold">To Date</label>
+                            <input type="date" class="form-control" id="premiumDateTo">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="filter-category">
+                    <div class="filter-header">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-geo-alt me-2"></i>Location</h6>
+                    </div>
+                    <input type="text" class="form-control mb-3" placeholder="City, venue, or online..." id="premiumLocation">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="premiumOnline">
+                        <label class="form-check-label small" for="premiumOnline">
+                            Include virtual events
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="filter-category">
+                    <div class="filter-header">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-currency-dollar me-2"></i>Price Range</h6>
+                        <span class="text-primary fw-bold" id="priceDisplay">$0 - $500</span>
+                    </div>
+                    <input type="range" class="form-range price-slider-advanced" id="premiumPriceRange" min="0" max="500" step="10" value="250">
+                    <div class="d-flex justify-content-between mt-2">
+                        <small class="text-muted">$0</small>
+                        <small class="text-muted">$250</small>
+                        <small class="text-muted">$500+</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="smart-controls">
+        <div class="results-smart">
+            <span id="premiumResultsCount">@Model?.Count()</span> events found
+        </div>
+        <div class="controls-smart">
+            <select class="form-select sort-smart" id="premiumSortSelect">
+                <option value="relevance">Sort by Relevance</option>
+                <option value="date">Date (Soonest)</option>
+                <option value="date-desc">Date (Latest)</option>
+                <option value="price">Price (Low to High)</option>
+                <option value="price-desc">Price (High to Low)</option>
+                <option value="popularity">Most Popular</option>
+                <option value="rating">Highest Rated</option>
+            </select>
+            <div class="view-toggle-smart">
+                <button class="view-btn-smart active" data-view="grid" title="Grid View">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </button>
+                <button class="view-btn-smart" data-view="list" title="List View">
+                    <i class="bi bi-list-ul"></i>
+                </button>
+                <button class="view-btn-smart" data-view="map" title="Map View">
+                    <i class="bi bi-map"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="premium-events-grid" id="premiumEventsGrid">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var e in Model)
+            {
+                <div class="premium-event-card slide-up-premium" data-event-id="@e.EventId">
+                    <div class="event-media">
+                        <div class="event-premium-badges">
+                            @if (e.TicketPrice > 150)
+                            {
+                                <span class="premium-badge badge-featured">Featured</span>
+                            }
+                            @if (e.Category != null && (e.Category.Contains("VIP") || e.Category.Contains("Exclusive")))
+                            {
+                                <span class="premium-badge badge-exclusive">Exclusive</span>
+                            }
+                            @if (e.AvailableSeats == 0)
+                            {
+                                <span class="premium-badge badge-soldout">Sold Out</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="event-premium-content">
+                        <div class="event-category-premium">@e.Category</div>
+                        <h3 class="event-title-premium">
+                            <button class="btn btn-primary" onclick="showEventDetailsModal(@e.EventId)">
+                                View Details & Book
+                            </button>
+                        </h3>
+                        <div class="event-meta-premium">
+                            <div class="meta-item-premium">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>@e.Date.ToString("dddd, MMMM dd, yyyy")</span>
+                            </div>
+                            <div class="meta-item-premium">
+                                <i class="bi bi-clock"></i>
+                                <span>@e.Date.ToString("hh:mm tt")</span>
+                            </div>
+                            <div class="meta-item-premium">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>@e.Location</span>
+                            </div>
+                        </div>
+                        <p class="event-description-premium">
+                            @e.Description
+                        </p>
+                        <div class="event-premium-footer">
+                            <div>
+                                <span class="event-price-premium">$@e.TicketPrice.ToString("N0")</span>
+                                <span class="event-availability-premium @GetAvailabilityClass(e.AvailableSeats, e.TotalSeats)">
+                                    @GetAvailabilityText(e.AvailableSeats, e.TotalSeats)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="no-results-premium" id="premiumNoResults">
+                <i class="bi bi-search-heart"></i>
+                <h3 class="mb-3">No events available</h3>
+                <p class="text-muted mb-4 fs-5">Check back soon for new events!</p>
+            </div>
+        }
+    </div>
+
+    <div class="premium-loading d-none" id="premiumLoading">
+        <div class="premium-skeleton">
+            <div class="skeleton-media"></div>
+            <div class="skeleton-content-premium">
+                <div class="skeleton-line-premium short"></div>
+                <div class="skeleton-line-premium medium"></div>
+                <div class="skeleton-line-premium"></div>
+                <div class="skeleton-line-premium"></div>
+                <div class="skeleton-line-premium" style="width: 60%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="premium-loading d-none" id="premiumLoading">
+        <div class="premium-skeleton">
+            <div class="skeleton-media"></div>
+            <div class="skeleton-content-premium">
+                <div class="skeleton-line-premium short"></div>
+                <div class="skeleton-line-premium medium"></div>
+                <div class="skeleton-line-premium"></div>
+                <div class="skeleton-line-premium"></div>
+                <div class="skeleton-line-premium" style="width: 60%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="no-results-premium d-none" id="premiumNoResults">
+        <i class="bi bi-search-heart"></i>
+        <h3 class="mb-3">No events match your search</h3>
+        <p class="text-muted mb-4 fs-5">Try adjusting your filters or browse our featured events below.</p>
+        <button class="btn btn-primary btn-lg" onclick="resetPremiumFilters()">
+            <i class="bi bi-arrow-clockwise me-2"></i>Reset All Filters
+        </button>
+    </div>
+
+    <div class="pagination-premium" id="premiumPagination">
+    </div>
+</div>
+<div class="modal fade" id="eventBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient-primary text-white">
+                <h5 class="modal-title" id="eventModalTitle">Event Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    
+                    <div class="col-md-6">
+                        <h4 class="mb-3" id="modalEventName"></h4>
+                        <p class="text-muted mb-4" id="modalEventDescription"></p>
+                        
+                        <div class="booking-form">
+                            <h5 class="mb-3">Book Tickets</h5>
+                            
+                            <div class="mb-3">
+                                <label for="ticketQuantity" class="form-label">Number of Tickets</label>
+                                <div class="input-group">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="decreaseTickets()">-</button>
+                                    <input type="number" 
+                                           class="form-control text-center" 
+                                           id="ticketQuantity" 
+                                           value="1" 
+                                           min="1" 
+                                           max="10">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="increaseTickets()">+</button>
+                                </div>
+                                <small class="text-muted" id="maxTicketsNote">Maximum 10 tickets per booking</small>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Ticket Price:</span>
+                                    <span id="ticketPriceDisplay">$0</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Number of Tickets:</span>
+                                    <span id="quantityDisplay">1</span>
+                                </div>
+                                <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Total Amount:</span>
+                                    <span class="text-success" id="totalAmountDisplay">$0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-warning d-none" id="seatsWarning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <span id="warningMessage"></span>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary btn-lg" onclick="bookEvent()" id="bookNowBtn">
+                                    <i class="bi bi-check-circle me-2"></i>Book Now
+                                </button>
+                                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-credit-card me-2"></i>Complete Payment
+                </h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="fw-bold mb-2">Amount to Pay</p>
+                <h3 class="text-success mb-4" id="payAmount">$0.00</h3>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Select Payment Method</label>
+
+                    <div class="list-group">
+                        <label class="list-group-item">
+                            <input class="form-check-input me-2"
+                                   type="radio"
+                                   name="paymentMethod"
+                                   value="card"
+                                   checked
+                                   onchange="togglePaymentMethod()">
+                            💳 Credit / Debit Card
+                        </label>
+
+                        <label class="list-group-item">
+                            <input class="form-check-input me-2"
+                                   type="radio"
+                                   name="paymentMethod"
+                                   value="gateway"
+                                   onchange="togglePaymentMethod()">
+                            🌐 Online Gateway (PayHere / Stripe)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CARD DETAILS -->
+                <div id="cardPaymentSection">
+                    <div class="mb-3">
+                        <label class="form-label">Card Holder Name</label>
+                        <input type="text" class="form-control" placeholder="John Doe">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" class="form-control" placeholder="4242 4242 4242 4242">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" class="form-control" placeholder="MM/YY">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CVV</label>
+                            <input type="password" class="form-control" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GATEWAY INFO -->
+                <div id="gatewayPaymentSection" class="d-none">
+                    <div class="alert alert-info">
+                        You will be redirected to a secure payment gateway (PayHere / Stripe).
+                    </div>
+                </div>
+
+                <div class="alert alert-info small mt-3">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    PCI-DSS compliant secure payment
+                </div>
+
+                <div class="d-grid">
+                    <button class="btn btn-success btn-lg" onclick="processPayment()">
+                        <i class="bi bi-lock-fill me-2"></i>Pay Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bookingSuccessModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-check-circle me-2"></i>Booking Successful!
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success display-1"></i>
+                </div>
+
+                <h4 class="mb-3">Your tickets are booked!</h4>
+
+                <p class="mb-1" id="successEventTitle"></p>
+                <p class="mb-1">Booking ID: <span class="fw-bold" id="successBookingId"></span></p>
+                <p class="mb-1">Tickets: <span class="fw-bold" id="successTicketCount"></span></p>
+                <p class="mb-3">
+                    Total:
+                    <span class="fw-bold text-success" id="successTotalAmount"></span>
+                </p>
+
+                <!-- 🔥 QR CODE SECTION -->
+                <div class="border rounded p-3 mb-3">
+                    <h6 class="mb-2">Your Ticket QR Code</h6>
+
+                    <img id="qrImage"
+                         class="img-fluid mb-3"
+                         style="max-width:220px; display:none;"
+                         alt="Ticket QR Code" />
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="downloadQR()">
+                            <i class="bi bi-download me-1"></i>Download
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="copyQR()">
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    You can view and manage your bookings in the
+                    <strong>"My Bookings"</strong> section.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+                <a href="@Url.Action("MyBookings", "Customer")" class="btn btn-primary">
+                    <i class="bi bi-ticket-perforated me-2"></i>View My Bookings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@functions {
+    private string GetEventImage(string category)
+    {
+        return category.ToLower() switch
+        {
+            "music" => "/images/events/music.jpg",
+            "sports" => "/images/events/sports.jpg",
+            "arts" => "/images/events/arts.jpg",
+            "food" => "/images/events/food.jpg",
+            "culture" => "/images/events/culture.jpg",
+            _ => "/images/pexels-wendywei-1190298 (1) - Copy.jpg"
+        };
+    }
+
+    private string GetAvailabilityClass(int availableSeats, int totalSeats)
+    {
+        if (availableSeats == 0) return "availability-low";
+        if (availableSeats < totalSeats * 0.3) return "availability-low";
+        if (availableSeats < totalSeats * 0.6) return "availability-medium";
+        return "availability-high";
+    }
+
+    private string GetAvailabilityText(int availableSeats, int totalSeats)
+    {
+        if (availableSeats == 0) return "Sold Out";
+        return $"{availableSeats} seats left";
+    }
+}
+@section Scripts {
+    <script>
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value ?? '';
+        }
+
+        // GLOBAL function (onclick needs this)
+        window.showEventDetailsModal = async function (eventId) {
+            try {
+                const response = await fetch(`/Customer/GetEventDetails?id=${eventId}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    alert(result.message || "Failed to load event");
+                    return;
+                }
+
+                populateEventModal(result.data);
+            } catch (err) {
+                console.error(err);
+                alert("Error loading event details");
+            }
+        };
+                function togglePaymentMethod() {
+            const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            document.getElementById('cardPaymentSection')
+                .classList.toggle('d-none', method !== 'card');
+
+            document.getElementById('gatewayPaymentSection')
+                .classList.toggle('d-none', method !== 'gateway');
+        }
+
+        function populateEventModal(event) {
+            window.currentEvent = event;
+
+            setText('eventModalTitle', event.title);
+            setText('modalEventName', event.title);
+            setText('modalEventDescription', event.description);
+            setText('modalEventLocation', event.location);
+            setText('modalEventSeats', `${event.availableSeats} seats available`);
+            setText('ticketPriceDisplay', `$${event.ticketPrice.toFixed(2)}`);
+
+            document.getElementById('ticketQuantity').value = 1;
+            updateBookingForm();
+
+            new bootstrap.Modal(
+                document.getElementById('eventBookingModal')
+            ).show();
+        }
+
+        function updateBookingForm() {
+            if (!window.currentEvent) return;
+
+            const qty = parseInt(document.getElementById('ticketQuantity').value) || 1;
+            const price = window.currentEvent.ticketPrice;
+            const total = qty * price;
+
+            setText('quantityDisplay', qty);
+            setText('totalAmountDisplay', `$${total.toFixed(2)}`);
+        }
+
+        function increaseTickets() {
+            const input = document.getElementById('ticketQuantity');
+            input.value = Math.min(parseInt(input.value) + 1, 10);
+            updateBookingForm();
+        }
+                function downloadQR() {
+    const img = document.getElementById("qrImage");
+
+    if (!img.src) {
+        alert("QR code not available");
+        return;
+    }
+
+    // Convert base64 to blob
+    fetch(img.src)
+        .then(res => res.blob())
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "StarEvents_Ticket_QR.png";
+
+            document.body.appendChild(a);
+            a.click();
+
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        });
+}
+
+        async function copyQR() {
+            const img = document.getElementById("qrImage");
+
+            if (!img.src) {
+                alert("QR code not available");
+                return;
+            }
+
+            const response = await fetch(img.src);
+            const blob = await response.blob();
+
+            await navigator.clipboard.write([
+                new ClipboardItem({ "image/png": blob })
+            ]);
+
+            alert("QR code copied to clipboard!");
+        }
+
+        function decreaseTickets() {
+            const input = document.getElementById('ticketQuantity');
+            input.value = Math.max(parseInt(input.value) - 1, 1);
+            updateBookingForm();
+        }
+
+                async function bookEvent() {
+            const qty = parseInt(document.getElementById('ticketQuantity').value) || 1;
+
+            const response = await fetch('/Customer/BookEvent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    EventId: window.currentEvent.eventId,
+                    NumberOfTickets: qty
+                })
+            });
+
+            const result = await response.json();
+
+            if (!result.success) {
+                alert(result.message);
+                return;
+            }
+
+            window.currentBookingId = result.bookingId;
+
+            const amount = result.totalAmount ?? result.TotalAmount;
+            window.currentPaymentAmount = amount;
+            setText('payAmount', `$${amount.toFixed(2)}`);
+
+            bootstrap.Modal.getInstance(
+                document.getElementById('eventBookingModal')
+            ).hide();
+
+            new bootstrap.Modal(
+                document.getElementById('paymentModal')
+            ).show();
+        }
+
+                async function processPayment() {
+            const response = await fetch('/Customer/ConfirmPayment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ BookingId: window.currentBookingId })
+            });
+
+            const result = await response.json();
+
+            if (!result.success) {
+                alert(result.message || "Payment failed");
+                return;
+            }
+
+            const qrImg = document.getElementById("qrImage");
+            qrImg.src = result.qrCode;
+            qrImg.style.display = "block";
+
+            bootstrap.Modal.getInstance(
+                document.getElementById('paymentModal')
+            ).hide();
+
+            setText('successBookingId', result.bookingId);
+            setText('successTicketCount', result.tickets);
+            setText('successTotalAmount', `$${result.totalAmount}`);
+
+            new bootstrap.Modal(
+                document.getElementById('bookingSuccessModal')
+            ).show();
+        }
+
+    </script>
+}

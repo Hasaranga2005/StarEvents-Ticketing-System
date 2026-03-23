@@ -1,0 +1,269 @@
+﻿/* General Layout */
+.login-section {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* Left image */
+.login-left {
+    flex: 1;
+    background: url('/images/pexels-olenkabohovyk-3883857.jpg') no-repeat center center;
+    background-size: cover;
+}
+
+/* Right side form */
+.login-right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    padding: 40px 30px;
+}
+
+/* Card */
+.forgot-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 40px 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+    .forgot-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+    }
+
+/* Logo */
+.login-logo {
+    width: 200px;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+/* Titles */
+.login-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #1c1c1c;
+}
+
+.login-subtitle {
+    font-size: 0.95rem;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Form */
+.forgot-form .form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.forgot-form label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.forgot-form input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+    .forgot-form input:focus {
+        border-color: #6c63ff;
+        box-shadow: 0 0 8px rgba(108,99,255,0.4);
+    }
+
+/* Button */
+.btn-gradient-login {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #6c63ff, #3f3fff);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-gradient-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(108,99,255,0.4);
+    }
+
+/* Links */
+.login-links {
+    font-size: 0.9rem;
+    margin-top: 20px;
+    color: #666;
+}
+
+    .login-links a {
+        color: #6c63ff;
+        text-decoration: none;
+    }
+
+        .login-links a:hover {
+            text-decoration: underline;
+        }
+
+/* Responsive */
+@media (max-width: 992px) {
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-left {
+        height: 35vh;
+    }
+
+    .login-right {
+        height: 65vh;
+        padding: 20px;
+    }
+}
+/* =========================
+   Forgot Password Page
+========================= */
+.forgot-section {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f9fc;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.forgot-container {
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+}
+
+.forgot-card {
+    background: #fff;
+    border-radius: 15px;
+    padding: 40px 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    animation: fadeInUp 0.8s ease;
+}
+
+.forgot-header {
+    display: flex;
+    justify-content: center;
+}
+
+.forgot-logo {
+    width: 150px;
+    height: auto;
+}
+
+.forgot-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #1c1c1c;
+}
+
+.forgot-subtitle {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.forgot-form .form-group {
+    margin-bottom: 20px;
+}
+
+.forgot-form label {
+    display: block;
+    text-align: left;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #333;
+}
+
+.forgot-form input {
+    width: 100%;
+    height: 45px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+    .forgot-form input:focus {
+        border-color: #6c63ff;
+        box-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+        outline: none;
+    }
+
+.btn-gradient-forgot {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #6c63ff, #3f3fff);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-gradient-forgot:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
+    }
+
+.forgot-links {
+    margin-top: 15px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+    .forgot-links a {
+        color: #6c63ff;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .forgot-links a:hover {
+            text-decoration: underline;
+        }
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

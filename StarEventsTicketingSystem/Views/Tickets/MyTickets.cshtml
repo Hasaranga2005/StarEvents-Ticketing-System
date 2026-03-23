@@ -1,0 +1,25 @@
+﻿@model IEnumerable<StarEventsTicketingSystem.Models.Ticket>
+<h1>My Tickets</h1>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Quantity</th>
+            <th>Booking ID</th>
+            <th>QR Code</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ticket in Model)
+        {
+            <tr>
+                <td>@ticket.Event.Title</td>
+                <td>@ticket.Quantity</td>
+                <td>@ticket.TicketId</td>
+                <td>
+                    <a href="/Tickets/TicketConfirmation?ticketId=@ticket.TicketId" class="btn btn-info">View QR</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

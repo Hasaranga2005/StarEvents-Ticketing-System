@@ -1,0 +1,8 @@
+﻿@model StarEventsTicketingSystem.Models.Event
+<h1>Book Ticket for @Model.Title</h1>
+<form asp-action="Book" method="post">
+    <input type="hidden" name="eventId" value="@Model.EventId" />
+    <label>Quantity:</label>
+    <input type="number" name="quantity" min="1" max="@Model.AvailableSeats" required />
+    <button type="submit" class="btn btn-success">Book</button>
+</form>

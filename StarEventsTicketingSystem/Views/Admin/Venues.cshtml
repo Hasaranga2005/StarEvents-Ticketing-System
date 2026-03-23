@@ -1,0 +1,203 @@
+﻿@model IEnumerable<StarEventsTicketingSystem.Models.Venue>
+@{
+    ViewData["Title"] = "Manage Venues";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="@(Url.Content("~/css/manageVenues.css"))" />
+}
+
+@Html.AntiForgeryToken()
+
+<section class="page-header">
+    <h2>🏛️ Manage Venues</h2>
+    <p class="text-muted">Create, edit, and manage venue information — capacities, availability, and more.</p>
+</section>
+
+<div class="venue-toolbar">
+    <div style="display:flex; gap:12px; align-items:center;">
+        <div class="search-bar" style="display:flex;">
+            <input id="venueSearch" placeholder="Search venues by name, city, or address..." class="form-control" />
+            <button id="btnVenueSearch" class="btn btn-primary" title="Search"><i class="bi bi-search"></i></button>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+            <select id="filterCity" class="form-control">
+                <option value="">All Cities</option>
+            </select>
+
+            <select id="filterCapacity" class="form-control">
+                <option value="">Any Capacity</option>
+                <option value="0-100">0 - 100</option>
+                <option value="101-500">101 - 500</option>
+                <option value="501-2000">501 - 2000</option>
+                <option value="2001+">2001+</option>
+            </select>
+
+            <select id="filterStatus" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+
+            <button id="btnApplyFilters" class="btn btn-outline"><i class="bi bi-funnel"></i> Apply</button>
+        </div>
+    </div>
+
+    <div class="venue-actions">
+        <div class="chip small">Total: <span id="venuesCount">@Model?.Count() ?? 0</span></div>
+        <button id="btnAddVenue" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Venue</button>
+        <button id="btnExportVenues" class="btn btn-outline"><i class="bi bi-file-earmark-arrow-down"></i> Export CSV</button>
+    </div>
+</div>
+
+<div class="bulk-bar" style="display:none;" id="bulkBar">
+    <div class="muted small">Selected: <span id="bulkCount">0</span></div>
+    <button id="btnBulkDelete" class="btn btn-danger">Delete Selected</button>
+    <button id="btnBulkExport" class="btn btn-outline">Export Selected</button>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h4><i class="bi bi-pin-map"></i> Venues</h4>
+        <small class="muted">Manage all registered venues in the system. Click a row to edit.</small>
+    </div>
+
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="admin-table" id="venuesTable" role="table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAll" class="select-row" /></th>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>City</th>
+                        <th>Address</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="venuesBody">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var v in Model)
+                        {
+                            <tr data-id="@v.VenueId">
+                                <td><input type="checkbox" class="row-select select-row" /></td>
+                                <td>@v.VenueId</td>
+                                <td>@v.Name</td>
+                                <td>@v.City</td>
+                                <td>@v.Address</td>
+                                <td>@v.Capacity</td>
+                                <td>@(v.IsActive ? "Active" : "Inactive")</td>
+                                <td>@v.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td class="table-actions">
+                                    <button class="btn-sm btn-edit" title="Edit"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn-sm btn-delete" title="Delete"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="9" class="text-center muted">No venues found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <div class="small muted">Showing <span id="showingCount">@Model?.Count() ?? 0</span> venues</div>
+            <div id="pagination" class="small"></div>
+        </div>
+    </div>
+</div>
+
+<section class="analytics">
+    <h3>📊 Venue Insights</h3>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h5 class="small muted">Capacity Distribution</h5>
+            <canvas id="capacityChart" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+            <h5 class="small muted">Venues by City</h5>
+            <canvas id="cityChart" height="180"></canvas>
+        </div>
+    </div>
+</section>
+
+<div class="modal-backdrop-blur"></div>
+
+<div class="modal" id="venueModal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h5 id="venueModalTitle">Add Venue</h5>
+            <button class="btn-close" id="venueClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="venueForm">
+                <input type="hidden" id="venueId" />
+
+                <div class="form-row">
+                    <div>
+                        <label class="small">Name</label>
+                        <input id="venueName" class="form-control" required />
+                    </div>
+                    <div>
+                        <label class="small">City</label>
+                        <input id="venueCity" class="form-control" required />
+                    </div>
+                </div>
+
+                <div style="margin-top:10px;">
+                    <label class="small">Address</label>
+                    <input id="venueAddress" class="form-control" />
+                </div>
+
+                <div class="form-row" style="margin-top:10px;">
+                    <div>
+                        <label class="small">Capacity</label>
+                        <input id="venueCapacity" type="number" min="0" class="form-control" required />
+                    </div>
+                    <div>
+                        <label class="small">Status</label>
+                        <select id="venueStatus" class="form-control">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="venueCancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="venueSave">Save Venue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="venueDeleteModal" aria-hidden="true">
+    <div class="modal-dialog small">
+        <div class="modal-header">
+            <h5>Delete Venue</h5>
+            <button class="btn-close" id="deleteClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete this venue? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="deleteCancel" class="btn btn-outline">Cancel</button>
+                <button id="deleteConfirm" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="@(Url.Content("~/js/manageVenues.js"))"></script>
+}

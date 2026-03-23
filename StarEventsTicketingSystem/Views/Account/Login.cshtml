@@ -1,0 +1,245 @@
+﻿@{
+    ViewData["Title"] = "Login - StarEvents";
+}
+
+<style>
+    .login-section {
+        height: 100vh;
+        display: flex;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-container {
+        display: flex;
+        width: 100%;
+        height: 100%;
+    }
+
+    .login-left {
+        flex: 1;
+        background: url('/images/pexels-ashish-rathod-463684358-30749346.jpg') no-repeat center center;
+        background-size: cover;
+    }
+
+    .login-right {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #ffffff;
+    }
+
+    .login-card {
+        width: 100%;
+        max-height: fit-content;
+        max-width: 500px;
+        padding: 50px 30px;
+        border-radius: 15px;
+        text-align: center;
+    }
+
+    .login-logo {
+        width: 200px;
+        height: auto;
+    }
+
+    .login-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0px;
+    }
+
+    .login-title {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .login-subtitle {
+        font-size: 1rem;
+        color: #666;
+        margin-bottom: 30px;
+    }
+
+    .login-form .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .login-form label {
+        display: block;
+        text-align: left;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .login-form input {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-size: 1rem;
+        padding: 12px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .login-form input:focus {
+            border-color: #6c63ff;
+            box-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+        }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+        .password-wrapper input {
+            width: 100%;
+            padding-right: 45px;
+            height: 45px;
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+
+        .password-wrapper .toggle-password {
+            position: absolute;
+            right: 12px;
+            padding-top: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #555;
+            font-size: 1.25rem;
+        }
+
+    .btn-gradient-login {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, #6c63ff, #3f3fff);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btn-gradient-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
+        }
+
+    .login-links a {
+        color: #6c63ff;
+        text-decoration: none;
+    }
+
+        .login-links a:hover {
+            text-decoration: underline;
+        }
+
+    .register-link {
+        color: #6c63ff;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+        .register-link:hover {
+            text-decoration: underline;
+            color: #3f3fff;
+            transform: scale(1.05);
+        }
+</style>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" style="margin: 20px;">
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" style="margin: 20px;">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger" style="margin: 20px;">
+        @TempData["Error"]
+    </div>
+}
+
+<section class="login-section">
+    <div class="login-container">
+        <div class="login-left"></div>
+        <div class="login-right">
+            <div class="login-card">
+                <div class="login-header text-center mb-5">
+                    <img src="/images/Shodwe.png" alt="StarEvents Logo" class="login-logo">
+                    <h2 class="login-title">Welcome Back!</h2>
+                    <p class="login-subtitle">Login to access your StarEvents account</p>
+                </div>
+
+                <form method="post" asp-controller="Account" asp-action="Login" class="login-form">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="Email" placeholder="Enter your email" required
+                               value="@Context.Request.Query["email"]" />
+                    </div>
+
+                    <div class="form-group password-wrapper">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="Password" placeholder="Enter your password" required />
+                        <span class="toggle-password" onclick="togglePassword()">
+                            <i class="bi bi-eye-fill"></i>
+                        </span>
+                    </div>
+
+                    <div class="login-links text-end mb-3">
+                        <a href="@Url.Action("ForgotPassword", "Account")">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-gradient-login mb-3">Login</button>
+
+                    <p class="login-links mt-3 text-center">
+                        Don't have an account?
+                        <a href="@Url.Action("Register", "Account")" class="register-link">Register here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const toggleIcon = document.querySelector('.toggle-password i');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('bi-eye-fill');
+            toggleIcon.classList.add('bi-eye-slash-fill');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('bi-eye-slash-fill');
+            toggleIcon.classList.add('bi-eye-fill');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.display = 'none';
+            });
+        }, 5000);
+    });
+</script>
